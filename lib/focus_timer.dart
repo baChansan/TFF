@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 class FocusTimer extends StatefulWidget {
   final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
@@ -10,6 +11,58 @@ class FocusTimer extends StatefulWidget {
 }
 
 class _FocusTimer extends State<FocusTimer> {
+  //カウントダウンタイマーを構築するための記述
+  Timer? focusTimer;
+  //総残り時間(仮の値)
+  int timerCounter = 0;
+  //残り時間の分表示と秒表示（仮の値）
+  int minuteTime = 0;
+  int secondTime = 0;
+  //タイマーが動いている時をtrueとする
+  bool timerRunning = false;
+  //タイマーのスタートストップを行うボタンのアイコンを保存
+  //IconData型として保存することで用いることができる
+  IconData timerIcon = Icons.play_circle_fill;
+
+  @override
+  void initState() /*起動時に行う操作*/ {
+    super.initState();
+    timerCounter = widget.focus * 60;
+    //focusはfinalな変数で実行中に代入されないと値が決まらないので
+    //起動前に値が代入されるからこの中で値を定義する
+    //また'widget.'の形で変数にアクセスできる。
+    minuteTime = timerCounter ~/ 60;
+    secondTime = timerCounter % 60;
+  }
+
+  //buildの中に関数を定義してしまうとsetStateで毎回関数が作られる(更新される)ので外に書く
+  void startTimer() {
+    //動いているタイマーをストップする
+    if (timerRunning) {
+      focusTimer?.cancel();
+      setState(() => timerRunning = false);
+      timerIcon = Icons.play_circle_fill;
+    }
+    //止まっているタイマーを動かす
+    else {
+      setState(() {
+        timerRunning = true;
+        timerIcon = Icons.pause_circle_filled;
+      });
+      focusTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        setState(() {
+          timerCounter--;
+          minuteTime = timerCounter ~/ 60 /*~/は商を求める演算子*/;
+          secondTime = timerCounter % 60;
+          if (timerCounter <= 0) /*残り時間が０になったらタイマーを止める*/ {
+            setState(() => timerRunning = false);
+            focusTimer?.cancel();
+          }
+        });
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -26,21 +79,40 @@ class _FocusTimer extends State<FocusTimer> {
       ),
 
       //中身
-      body: Container(
-        child: Padding(
-          //paddingを用いてCenterウィジェット全体が上から300ピクセル分だけ下にずれて表示されるようにする
-          padding: const EdgeInsets.only(top: 380) /*-.only(top:...)で上だけ余白があく*/,
-          child: Center(
-            //時間をスタートさせるボタン
-            child: IconButton(
-              onPressed: () {
-                //TODO:アイコンをタップすると時間がスタートするようにする
-              },
-              icon: Icon(Icons.play_circle, size: 130),
+      body: Column(
+        children: [
+          //タイム
+          Padding(
+            //paddingを用いてCenterウィジェット全体が上から'top'ピクセル分だけ下にずれて表示されるようにする
+            padding: const EdgeInsets.only(top: 200),
+            child: Center(
+              child: Text(
+                //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
+                "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
+                style: TextStyle(fontSize: 90, color: Colors.deepPurpleAccent),
+              ),
             ),
-            //
           ),
-        ),
+          //ボタン
+          Padding(
+            //paddingを用いてCenterウィジェット全体が上から'top'ピクセル分だけ下にずれて表示されるようにする
+            //ただし、おそらく上にあるウィジェットを除いた全体かと
+            padding: const EdgeInsets.only(
+              top: 300 /*500にしてたけどタイマーがあるためその分数を減らした*/,
+            ) /*-.only(top:...)で上だけ余白があく*/,
+            child: Center(
+              //時間をスタートさせるボタン
+              child: IconButton(
+                onPressed: () {
+                  //TODO:アイコンをタップすると時間がスタートするようにする
+                  if (timerCounter > 0) startTimer(); //タイマー関数を起動
+                },
+                icon: Icon(timerIcon, size: 130),
+              ),
+              //
+            ),
+          ),
+        ],
       ),
     );
   }

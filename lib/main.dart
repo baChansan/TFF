@@ -43,7 +43,7 @@ class MyHomePage extends StatelessWidget {
       //中身
       body: Container(
         child: SizedBox(
-          height: 100,
+          height: 500,
           child: ListView /*（スクロール可能な）リストの表示*/ (
             children: [
               //デフォルトのリスト
@@ -82,7 +82,8 @@ class MyHomePage extends StatelessWidget {
                   ],
                 ),
               ),
-              //短めのリストend
+              //デフォルトのリストend
+              //短めのリスト
               ListTile(
                 title: Text("短め", style: TextStyle(fontSize: 20)),
 
@@ -119,6 +120,42 @@ class MyHomePage extends StatelessWidget {
                 ),
               ),
               //短めのリストend
+              //テストのリスト
+              ListTile(
+                title: Text("テスト", style: TextStyle(fontSize: 20)),
+
+                //画面推移
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) => const FocusTimer(focus: 1, rest: 1),
+                    ),
+                  );
+                },
+                //
+                //tailing->リストの右側に設置
+                trailing: Row(
+                  /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
+                      },
+                      icon: Icon(Icons.timer),
+                    ),
+                    SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
+                    IconButton(
+                      onPressed: () {
+                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
+                      },
+                      icon: Icon(Icons.more_vert),
+                    ),
+                  ],
+                ),
+              ),
+              //テストのリストend
             ],
           ),
         ),
