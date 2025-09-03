@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'focus_timer.dart';
 
+//タイマーの名前、focusとrestの時間を受け取ってそれを用いて画面遷移を行う
 class FocusRest {
   final String title;
   final int focus;

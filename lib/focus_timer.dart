@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
+//フォーカスタイマー（集中する時間と休憩する時間を交互に）の構築
 class FocusTimer extends StatefulWidget {
   final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
   final int rest;
