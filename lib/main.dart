@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'focus_timer.dart';
+import 'package:focus_timer/focus_rest.dart';
 
 void main() {
   runApp(const MyApp());
@@ -41,123 +41,17 @@ class MyHomePage extends StatelessWidget {
       ),
       //
       //中身
-      body: Container(
-        child: SizedBox(
-          height: 500,
-          child: ListView /*（スクロール可能な）リストの表示*/ (
-            children: [
-              //デフォルトのリスト
-              ListTile(
-                title: Text("デフォルト", style: TextStyle(fontSize: 20)),
-
-                //画面推移
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (context) =>
-                          const FocusTimer(focus: 25, rest: 5),
-                    ),
-                  );
-                },
-                //
-                //tailing->リストの右側に設置
-                trailing: Row(
-                  /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
-                      },
-                      icon: Icon(Icons.timer),
-                    ),
-                    SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
-                    IconButton(
-                      onPressed: () {
-                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
-                      },
-                      icon: Icon(Icons.more_vert),
-                    ),
-                  ],
-                ),
-              ),
-              //デフォルトのリストend
-              //短めのリスト
-              ListTile(
-                title: Text("短め", style: TextStyle(fontSize: 20)),
-
-                //画面推移
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (context) =>
-                          const FocusTimer(focus: 10, rest: 3),
-                    ),
-                  );
-                },
-                //
-                //tailing->リストの右側に設置
-                trailing: Row(
-                  /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
-                      },
-                      icon: Icon(Icons.timer),
-                    ),
-                    SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
-                    IconButton(
-                      onPressed: () {
-                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
-                      },
-                      icon: Icon(Icons.more_vert),
-                    ),
-                  ],
-                ),
-              ),
-              //短めのリストend
-              //テストのリスト
-              ListTile(
-                title: Text("テスト", style: TextStyle(fontSize: 20)),
-
-                //画面推移
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (context) => const FocusTimer(focus: 1, rest: 1),
-                    ),
-                  );
-                },
-                //
-                //tailing->リストの右側に設置
-                trailing: Row(
-                  /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
-                      },
-                      icon: Icon(Icons.timer),
-                    ),
-                    SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
-                    IconButton(
-                      onPressed: () {
-                        //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
-                      },
-                      icon: Icon(Icons.more_vert),
-                    ),
-                  ],
-                ),
-              ),
-              //テストのリストend
-            ],
-          ),
+      body: SizedBox(
+        height: 500,
+        child: ListView /*（スクロール可能な）リストの表示*/ (
+          children: [
+            //デフォルトのリスト
+            FocusRest(title: "デフォルト", focus: 25, rest: 5).TimerSet(context),
+            //短めのリスト
+            FocusRest(title: "短め", focus: 10, rest: 3).TimerSet(context),
+            //テストのリスト
+            FocusRest(title: "テスト", focus: 1, rest: 1).TimerSet(context),
+          ],
         ),
       ),
     );
