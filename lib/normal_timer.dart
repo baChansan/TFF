@@ -4,8 +4,7 @@ import 'dart:async';
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
   final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
-  final int rest;
-  const NormalTimer({super.key, required this.focus, required this.rest});
+  const NormalTimer({super.key, required this.focus});
 
   @override
   State<NormalTimer> createState() => _NormalTimer();
