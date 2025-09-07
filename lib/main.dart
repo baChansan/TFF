@@ -50,7 +50,7 @@ class MyHomePage extends StatelessWidget {
             //短めのリスト
             FocusRest(title: "短め", focus: 10, rest: 3).TimerSet(context),
             //テストのリスト
-            FocusRest(title: "テスト", focus: 1, rest: 1).TimerSet(context),
+            FocusRest(title: "テスト", focus: 2, rest: 1).TimerSet(context),
           ],
         ),
       ),
