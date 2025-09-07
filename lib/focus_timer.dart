@@ -100,50 +100,37 @@ class _FocusTimer extends State<FocusTimer> {
       ),
 
       //中身
-      body: Column(
-        children: [
-          //現在動いてるタイマーの名前を表示
-          Padding(
-            padding: const EdgeInsets.only(top: 50),
-            child: Center(
-              child: Text(
-                timerName,
-                style: TextStyle(fontSize: 30, color: timerNameColor),
-              ),
+      body: Center(
+        child: Column(
+          //ウィジェット間の空白はSizeBoxedで調節
+          children: [
+            //空白をあける
+            SizedBox(height: 50),
+            //現在動いてるタイマーの名前を表示
+            Text(
+              timerName,
+              style: TextStyle(fontSize: 30, color: timerNameColor),
             ),
-          ),
-          //タイム
-          Padding(
-            //paddingを用いてCenterウィジェット全体が上から'top'ピクセル分だけ下にずれて表示されるようにする
-            padding: const EdgeInsets.only(top: 75),
-            child: Center(
-              child: Text(
-                //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
-                "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
-                style: TextStyle(fontSize: 100, color: Colors.deepPurpleAccent),
-              ),
+            //空白をあける
+            SizedBox(height: 50),
+            //タイム
+            Text(
+              //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
+              "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
+              style: TextStyle(fontSize: 110, color: Colors.deepPurpleAccent),
             ),
-          ),
-          //ボタン
-          Padding(
-            //paddingを用いてCenterウィジェット全体が上から'top'ピクセル分だけ下にずれて表示されるようにする
-            //ただし、おそらく上にあるウィジェットを除いた全体かと
-            padding: const EdgeInsets.only(
-              top: 200 /*500にしてたけど上にほかのウィジェットがある分値を減らす*/,
-            ) /*-.only(top:...)で上だけ余白があく*/,
-            child: Center(
-              //時間をスタートさせるボタン
-              child: IconButton(
-                onPressed: () {
-                  //アイコンをタップすると時間がスタートするようにする
-                  if (timerCounter > 0) startTimer(); //タイマー関数を起動
-                },
-                icon: Icon(timerIcon, size: 140),
-              ),
-              //
+            //空白をあける
+            SizedBox(height: 200),
+            //ボタン
+            IconButton(
+              onPressed: () {
+                //アイコンをタップすると時間がスタートするようにする
+                if (timerCounter > 0) startTimer(); //タイマー関数を起動
+              },
+              icon: Icon(timerIcon, size: 150),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
