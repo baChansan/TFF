@@ -3,9 +3,15 @@ import 'dart:async';
 
 //フォーカスタイマー（集中する時間と休憩する時間を交互に）の構築
 class FocusTimer extends StatefulWidget {
+  final String title;
   final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
   final int rest;
-  const FocusTimer({super.key, required this.focus, required this.rest});
+  const FocusTimer({
+    super.key,
+    required this.title,
+    required this.focus,
+    required this.rest,
+  });
 
   @override
   State<FocusTimer> createState() => _FocusTimer();
@@ -89,7 +95,7 @@ class _FocusTimer extends State<FocusTimer> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "TimerPage",
+          widget.title,
           style: TextStyle(
             fontSize: 30,
             color: const Color.fromARGB(255, 1, 134, 94),
@@ -102,7 +108,7 @@ class _FocusTimer extends State<FocusTimer> {
       //中身
       body: Center(
         child: Column(
-          //ウィジェット間の空白はSizeBoxedで調節
+          //ウィジェット間の空白はSizeedBoxで調節
           children: [
             //空白をあける
             SizedBox(height: 50),
@@ -125,7 +131,7 @@ class _FocusTimer extends State<FocusTimer> {
             IconButton(
               onPressed: () {
                 //アイコンをタップすると時間がスタートするようにする
-                if (timerCounter > 0) startTimer(); //タイマー関数を起動
+                startTimer(); //タイマー関数を起動
               },
               icon: Icon(timerIcon, size: 150),
             ),

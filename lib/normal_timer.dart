@@ -3,8 +3,9 @@ import 'dart:async';
 
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
+  final String title;
   final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
-  const NormalTimer({super.key, required this.focus});
+  const NormalTimer({super.key, required this.title, required this.focus});
 
   @override
   State<NormalTimer> createState() => _NormalTimer();
@@ -57,6 +58,7 @@ class _NormalTimer extends State<NormalTimer> {
           if (timerCounter <= 0) /*残り時間が０になったらタイマーを止める*/ {
             setState(() => timerRunning = false);
             normalTimer?.cancel();
+            timerIcon = Icons.check_circle;
           }
         });
       });
@@ -68,7 +70,7 @@ class _NormalTimer extends State<NormalTimer> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "TimerPage",
+          widget.title,
           style: TextStyle(
             fontSize: 30,
             color: const Color.fromARGB(255, 1, 134, 94),
@@ -79,40 +81,29 @@ class _NormalTimer extends State<NormalTimer> {
       ),
 
       //中身
-      body: Column(
-        children: [
-          //タイム
-          Padding(
-            //paddingを用いてCenterウィジェット全体が上から'top'ピクセル分だけ下にずれて表示されるようにする
-            padding: const EdgeInsets.only(top: 200),
-            child: Center(
-              child: Text(
-                //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
-                "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
-                style: TextStyle(fontSize: 90, color: Colors.deepPurpleAccent),
-              ),
+      body: Center(
+        child: Column(
+          children: [
+            SizedBox(height: 130),
+            //タイム
+            Text(
+              //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
+              "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
+              style: TextStyle(fontSize: 110, color: Colors.deepPurpleAccent),
             ),
-          ),
-          //ボタン
-          Padding(
-            //paddingを用いてCenterウィジェット全体が上から'top'ピクセル分だけ下にずれて表示されるようにする
-            //ただし、おそらく上にあるウィジェットを除いた全体かと
-            padding: const EdgeInsets.only(
-              top: 300 /*500にしてたけどタイマーがあるためその分数を減らした*/,
-            ) /*-.only(top:...)で上だけ余白があく*/,
-            child: Center(
-              //時間をスタートさせるボタン
-              child: IconButton(
-                onPressed: () {
-                  //TODO:アイコンをタップすると時間がスタートするようにする
-                  if (timerCounter > 0) startTimer(); //タイマー関数を起動
-                },
-                icon: Icon(timerIcon, size: 130),
-              ),
-              //
+            //
+            SizedBox(height: 200),
+            //ボタン
+            IconButton(
+              onPressed: () {
+                //TODO:アイコンをタップすると時間がスタートするようにする
+                if (timerCounter > 0) startTimer(); //タイマー関数を起動
+              },
+              icon: Icon(timerIcon, size: 150),
             ),
-          ),
-        ],
+            //TODO:スタート/ストップアイコンの横にリセットするアイコンと機能を付ける
+          ],
+        ),
       ),
     );
   }
