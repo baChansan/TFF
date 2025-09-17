@@ -99,6 +99,7 @@ class _NormalTimer extends State<NormalTimer> {
             setState(() => timerRunning = false);
             normalTimer?.cancel();
             timerIcon = Icons.check_circle;
+            showFinish();
           }
         });
       });
