@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 
 //フォーカスタイマー（集中する時間と休憩する時間を交互に）の構築
+//TODO:作業中と休憩中をバナーに常に出せるようにしてみる
 class FocusTimer extends StatefulWidget {
   final String title;
   final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
@@ -67,19 +68,26 @@ class _FocusTimer extends State<FocusTimer> {
   }
 
   //通知を表示するための設定
-  void showNotification() async {
+  void showFinish() async {
     //通知内容の設定
     const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails('channel_id', 'channel_name');
+        AndroidNotificationDetails(
+          'channel_id',
+          'channel_name',
+          importance: Importance.max, //重要度をマックスにして通知が出てくるようにする
+        );
 
     const NotificationDetails notificationDetails = NotificationDetails(
       android: androidDetails,
     );
 
+    //focusOrRestが1なら右側を、そうでないなら左側を実行
+    final String title = focusOrRest == 1 ? '作業終了！' : '休憩終了！';
+    final String body = focusOrRest == 1 ? '休憩たーいむ。' : '作業はじめ！！！';
     await flutterLocalNotificationsPlugin.show(
       0, // 通知ID
-      '作業時間終了！', // タイトル
-      '休憩時間です。', // 本文
+      title, // タイトル
+      body, // 本文
       notificationDetails,
     );
   }
@@ -106,12 +114,12 @@ class _FocusTimer extends State<FocusTimer> {
           //残り時間が０になった時の処理（タイマーの切り替え）
           if (timerCounter < 0) {
             //focusタイマー終了後の処理
+            //通知の表示
+            showFinish();
             if (focusOrRest == 1) {
               timerCounter = widget.rest * 60;
               timerName = "Rest Time...";
               timerNameColor = Colors.blue;
-              //通知の表示
-              showNotification();
             }
             //restタイマー終了後の処理
             else if (focusOrRest == -1) {

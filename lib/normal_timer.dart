@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
@@ -24,6 +25,22 @@ class _NormalTimer extends State<NormalTimer> {
   //タイマーのスタートストップを行うボタンのアイコンを保存
   //IconData型として保存することで用いることができる
   IconData timerIcon = Icons.play_circle_fill;
+  //通知を扱うためのクラスのインスタンス化
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
+  //通知表示のためのセットアップを実行する関数（非同期関数）
+  Future<void> initNotifications() async {
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings(
+          'app_icon',
+        ); //<-()内はアイコンのファイル名(app/src/main/res/drawableの中にアイコンの画像を保存)
+    // 全プラットフォーム共通の初期化設定
+    const InitializationSettings initializationSettings =
+        InitializationSettings(android: initializationSettingsAndroid);
+    // 初期化の実行
+    await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  }
 
   @override
   void initState() /*起動時に行う操作*/ {
@@ -34,6 +51,29 @@ class _NormalTimer extends State<NormalTimer> {
     //また'widget.'の形で変数にアクセスできる。
     minuteTime = timerCounter ~/ 60;
     secondTime = timerCounter % 60;
+    initNotifications();
+  }
+
+  void showFinish() async {
+    //通知内容の設定
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          'channel_id',
+          'channel_name',
+          importance: Importance.max, //重要度をマックスにして通知が出てくるようにする
+        );
+
+    const NotificationDetails notificationDetails = NotificationDetails(
+      android: androidDetails,
+    );
+
+    //focusOrRestが1なら右側を、そうでないなら左側を実行
+    await flutterLocalNotificationsPlugin.show(
+      0, // 通知ID
+      "タイムアップ！！！", // タイトル
+      "タイマーは０になりました", // 本文
+      notificationDetails,
+    );
   }
 
   //buildの中に関数を定義してしまうとsetStateで毎回関数が作られる(更新される)ので外に書く
