@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/normal_timer_set.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
+
+//flutter pub add flutter_local_notificationsをインストール（通知機能のため）
 
 void main() {
   runApp(const MyApp());
@@ -31,6 +34,21 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   //現在選択しているモードの値を保存(0はタイマー、1はフォーカスタイマー)
   int selectedMode = 0;
+  //通知を扱うためのクラスのインスタンス化
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+  //通知の許可の確認
+
+  @override
+  void initState() /*起動時に行う操作*/ {
+    super.initState();
+    //通知の許可の確認を行う（許可していなかった荒）
+    flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.requestNotificationsPermission();
+  }
 
   @override
   Widget build(BuildContext context) {

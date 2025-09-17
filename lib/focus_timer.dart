@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 
 //フォーカスタイマー（集中する時間と休憩する時間を交互に）の構築
 class FocusTimer extends StatefulWidget {
@@ -36,6 +37,22 @@ class _FocusTimer extends State<FocusTimer> {
   //タイマーのスタートストップを行うボタンのアイコンを保存
   //IconData型として保存することで用いることができる
   IconData timerIcon = Icons.play_circle_fill;
+  //通知を扱うためのクラスのインスタンス化
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
+  //通知表示のためのセットアップを実行する関数（非同期関数）
+  Future<void> initNotifications() async {
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings(
+          'app_icon',
+        ); //<-()内はアイコンのファイル名(app/src/main/res/drawableの中にアイコンの画像を保存)
+    // 全プラットフォーム共通の初期化設定
+    const InitializationSettings initializationSettings =
+        InitializationSettings(android: initializationSettingsAndroid);
+    // 初期化の実行
+    await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+  }
 
   @override
   void initState() /*起動時に行う操作*/ {
@@ -46,6 +63,25 @@ class _FocusTimer extends State<FocusTimer> {
     //また'widget.'の形で変数にアクセスできる。
     minuteTime = timerCounter ~/ 60;
     secondTime = timerCounter % 60;
+    initNotifications();
+  }
+
+  //通知を表示するための設定
+  void showNotification() async {
+    //通知内容の設定
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails('channel_id', 'channel_name');
+
+    const NotificationDetails notificationDetails = NotificationDetails(
+      android: androidDetails,
+    );
+
+    await flutterLocalNotificationsPlugin.show(
+      0, // 通知ID
+      '作業時間終了！', // タイトル
+      '休憩時間です。', // 本文
+      notificationDetails,
+    );
   }
 
   //buildの中に関数を定義してしまうとsetStateで毎回関数が作られる(更新される)ので外に書く
@@ -74,6 +110,8 @@ class _FocusTimer extends State<FocusTimer> {
               timerCounter = widget.rest * 60;
               timerName = "Rest Time...";
               timerNameColor = Colors.blue;
+              //通知の表示
+              showNotification();
             }
             //restタイマー終了後の処理
             else if (focusOrRest == -1) {
