@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/normal_timer_set.dart';
+import 'set_timer.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
+import 'package:shared_preferences/shared_preferences.dart'; //アプリを閉じてもタイマーのデータを保存するためのもの
 
 //flutter pub add flutter_local_notificationsをインストール（通知機能のため）
 
@@ -54,31 +56,69 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     //各モードの導入部分
     final List<Widget> TimerMode = <Widget>[
-      //0,NormalTimer
+      //------------------------------------------------------0 NormalTimer------------------------------------------------------
       SizedBox(
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
             //デフォルトのリスト
-            NormalTimerSet(title: "25分", focus: 25).TimerSet(context),
+            NormalTimerSet(
+              title: "25分",
+              focusM: 25,
+              focusS: 0,
+            ).TimerSet(context),
             //短めのリスト
-            NormalTimerSet(title: "10分", focus: 10).TimerSet(context),
+            NormalTimerSet(
+              title: "10分",
+              focusM: 10,
+              focusS: 0,
+            ).TimerSet(context),
             //テストのリスト
-            NormalTimerSet(title: "1分", focus: 1).TimerSet(context),
+            NormalTimerSet(title: "1分", focusM: 1, focusS: 0).TimerSet(context),
+            NormalTimerSet(title: "3秒", focusM: 0, focusS: 3).TimerSet(context),
           ],
         ),
       ),
-      //1,FocusTimer
+      //------------------------------------------------------1 FocusTimer------------------------------------------------------
       SizedBox(
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
             //デフォルトのリスト
-            FocusRest(title: "デフォルト", focus: 25, rest: 5).TimerSet(context),
+            FocusRest(
+              title: "デフォルト",
+              focusM: 25,
+              focusS: 0,
+              restM: 5,
+              restS: 0,
+            ).TimerSet(context),
             //短めのリスト
-            FocusRest(title: "短め", focus: 10, rest: 3).TimerSet(context),
+            FocusRest(
+              title: "短め",
+              focusM: 10,
+              focusS: 0,
+              restM: 3,
+              restS: 0,
+            ).TimerSet(context),
             //テストのリスト
-            FocusRest(title: "テスト", focus: 2, rest: 1).TimerSet(context),
+            FocusRest(
+              title: "テスト",
+              focusM: 0,
+              focusS: 3,
+              restM: 0,
+              restS: 3,
+            ).TimerSet(context),
+            ListTile(
+              title: Center(
+                child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (context) => SetTimer()),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -91,11 +131,17 @@ class _MyHomePageState extends State<MyHomePage> {
       });
     }
 
+    String menuTitle = "";
+    if (selectedMode == 0) {
+      menuTitle = "Timer";
+    } else if (selectedMode == 1) {
+      menuTitle = "FocuTimer";
+    }
     return Scaffold(
       //画面上部の部分
       appBar: AppBar(
         title: Text(
-          "home",
+          menuTitle,
           style: TextStyle(
             fontSize: 30,
             color: const Color.fromARGB(255, 1, 134, 94),

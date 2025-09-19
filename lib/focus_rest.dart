@@ -4,12 +4,16 @@ import 'focus_timer.dart';
 //フォーカスタイマーの名前、focusとrestの時間を受け取ってそれを用いて画面遷移を行う
 class FocusRest {
   final String title;
-  final int focus;
-  final int rest;
+  final int focusM;
+  final int focusS;
+  final int restM;
+  final int restS;
   const FocusRest({
     required this.title,
-    required this.focus,
-    required this.rest,
+    required this.focusM,
+    required this.focusS,
+    required this.restM,
+    required this.restS,
   });
 
   Widget TimerSet(BuildContext context) {
@@ -21,8 +25,13 @@ class FocusRest {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (context) =>
-                FocusTimer(title: title, focus: focus, rest: rest),
+            builder: (context) => FocusTimer(
+              title: title,
+              focusM: focusM,
+              focusS: focusS,
+              restM: restM,
+              restS: restS,
+            ),
           ),
         );
       },

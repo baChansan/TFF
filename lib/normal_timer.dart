@@ -5,8 +5,14 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'; /
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
   final String title;
-  final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
-  const NormalTimer({super.key, required this.title, required this.focus});
+  final int focusM /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
+  final int focusS;
+  const NormalTimer({
+    super.key,
+    required this.title,
+    required this.focusM,
+    required this.focusS,
+  });
 
   @override
   State<NormalTimer> createState() => _NormalTimer();
@@ -45,7 +51,7 @@ class _NormalTimer extends State<NormalTimer> {
   @override
   void initState() /*起動時に行う操作*/ {
     super.initState();
-    timerCounter = widget.focus * 60;
+    timerCounter = widget.focusM * 60 + widget.focusS;
     //focusはfinalな変数で実行中に代入されないと値が決まらないので
     //起動前に値が代入されるからこの中で値を定義する
     //また'widget.'の形で変数にアクセスできる。

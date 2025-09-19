@@ -4,8 +4,13 @@ import 'package:focus_timer/normal_timer.dart';
 //タイマーの名前、時間を受け取ってそれを用いて画面遷移を行う
 class NormalTimerSet {
   final String title;
-  final int focus;
-  const NormalTimerSet({required this.title, required this.focus});
+  final int focusM;
+  final int focusS;
+  const NormalTimerSet({
+    required this.title,
+    required this.focusM,
+    required this.focusS,
+  });
 
   Widget TimerSet(BuildContext context) {
     return ListTile(
@@ -16,7 +21,8 @@ class NormalTimerSet {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (context) => NormalTimer(title: title, focus: focus),
+            builder: (context) =>
+                NormalTimer(title: title, focusM: focusM, focusS: focusS),
           ),
         );
       },

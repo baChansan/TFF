@@ -2,17 +2,23 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 
+//JSON->データをテキスト形式で表現する方法
+
 //フォーカスタイマー（集中する時間と休憩する時間を交互に）の構築
 //TODO:作業中と休憩中をバナーに常に出せるようにしてみる
 class FocusTimer extends StatefulWidget {
   final String title;
-  final int focus /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
-  final int rest;
+  final int focusM /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
+  final int focusS;
+  final int restM;
+  final int restS; //Mは分、Sは秒
   const FocusTimer({
     super.key,
     required this.title,
-    required this.focus,
-    required this.rest,
+    required this.focusM,
+    required this.focusS,
+    required this.restM,
+    required this.restS,
   });
 
   @override
@@ -58,7 +64,7 @@ class _FocusTimer extends State<FocusTimer> {
   @override
   void initState() /*起動時に行う操作*/ {
     super.initState();
-    timerCounter = widget.focus * 60;
+    timerCounter = widget.focusM * 60 + widget.focusS;
     //focusはfinalな変数で実行中に代入されないと値が決まらないので
     //起動前に値が代入されるからこの中で値を定義する
     //また'widget.'の形で変数にアクセスできる。
@@ -117,13 +123,13 @@ class _FocusTimer extends State<FocusTimer> {
             //通知の表示
             showFinish();
             if (focusOrRest == 1) {
-              timerCounter = widget.rest * 60;
+              timerCounter = widget.restM * 60 + widget.restS;
               timerName = "Rest Time...";
               timerNameColor = Colors.blue;
             }
             //restタイマー終了後の処理
             else if (focusOrRest == -1) {
-              timerCounter = widget.focus * 60;
+              timerCounter = widget.focusM * 60 + widget.focusS;
               timerName = "Focus Time!!!";
               timerNameColor = const Color.fromARGB(255, 241, 97, 0);
             }
