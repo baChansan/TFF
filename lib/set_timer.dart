@@ -32,25 +32,29 @@ class _SetTimer extends State<SetTimer> {
         toolbarHeight: 70,
       ),
 
-      body: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      body: Column(
+        //mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(height: 150),
+          SizedBox(height: 100),
           //タイマーの名前を記入
-          Text("タイマーの名前"),
-          SizedBox(width: 30),
-          SizedBox(
-            width: 250,
-            //入力部分
-            child: TextField(
-              controller: myController,
-              //hitTextは入力欄に何も書かれていないときに表示するテキスト
-              decoration: InputDecoration(hintText: "タイマーの名前"),
-              //入力が完了したときの処理
-              onSubmitted: (text /*ストリング型の変数*/) {
-                //TODO:入力されたテキストの値を保存する処理
-              },
-            ),
+          Row(
+            children: [
+              Text("  タイマーの名前"),
+              SizedBox(width: 30),
+              SizedBox(
+                width: 250,
+                //入力部分
+                child: TextField(
+                  controller: myController,
+                  //hitTextは入力欄に何も書かれていないときに表示するテキスト
+                  decoration: InputDecoration(hintText: "タイマーの名前"),
+                  //入力が完了したときの処理
+                  onSubmitted: (text /*ストリング型の変数*/) {
+                    //TODO:入力されたテキストの値を保存する処理
+                  },
+                ),
+              ),
+            ],
           ),
           SizedBox(height: 150),
         ],
