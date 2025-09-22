@@ -4,6 +4,7 @@ import 'package:focus_timer/normal_timer_set.dart';
 import 'set_timer.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:shared_preferences/shared_preferences.dart'; //アプリを閉じてもタイマーのデータを保存するためのもの
+import 'dart:convert';
 
 //flutter pub add flutter_local_notificationsをインストール（通知機能のため）
 
@@ -39,7 +40,57 @@ class _MyHomePageState extends State<MyHomePage> {
   //通知を扱うためのクラスのインスタンス化
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
-  //通知の許可の確認
+  //各タイマーのデータを保存
+  List<FocusRest> focusTimerList = [];
+  //SharedPreferencesは文字列で保存するため、リストを文字列化して保存し、文字列をリストに変換することで使用する。
+  //shared_preferencesによるFocusRest型のデータの保存を行う関数
+  Future<void> savePresets(List<FocusRest> presets) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // 1. リストの各オブジェクトを.toJson()でMapに変換(toJosonはFocusRestで定義している)
+    final List<Map<String, dynamic>> jsonList = presets
+        .map((p) => p.toJson())
+        .toList();
+
+    // 2. Mapのリストをjson.encode()でJSON文字列（ただの文字列）に変換
+    final String jsonString = json.encode(jsonList);
+
+    // 3. 変換した文字列をSharedPreferencesに保存
+    await prefs.setString('timer_presets', jsonString);
+  }
+
+  //shared_preferencesに保存したデータを返す（利用する）関数
+  Future<List<FocusRest>> loadPresets() async {
+    final prefs = await SharedPreferences.getInstance();
+    //保存していた文字列を取得する
+    final String? jsonString = prefs.getString('timer_presets');
+
+    // データがなければ空のリストを返す
+    if (jsonString == null) {
+      return [];
+    }
+
+    // 1. JSON文字列をjson.decode()でリストに戻す
+    final List<dynamic> jsonList = json.decode(jsonString);
+
+    // 2. リストの各要素を.fromJson()でTimerPresetオブジェクトに変換(fromJsonはFocusRestで定義済み)
+    final List<FocusRest> presets = jsonList
+        .map((json) => FocusRest.fromJson(json))
+        .toList();
+
+    return presets;
+  }
+
+  //shared_preferencesによって保存していたデータをfocusTimerListに格納
+  Future<void> _loadData() async {
+    // await を使って非同期関数の結果を待つ
+    List<FocusRest> loadedPresets = await loadPresets();
+
+    // 結果を setState() で状態に反映
+    setState(() {
+      focusTimerList = loadedPresets;
+    });
+  }
 
   @override
   void initState() /*起動時に行う操作*/ {
@@ -50,6 +101,8 @@ class _MyHomePageState extends State<MyHomePage> {
           AndroidFlutterLocalNotificationsPlugin
         >()
         ?.requestNotificationsPermission();
+
+    _loadData();
   }
 
   @override
@@ -84,22 +137,6 @@ class _MyHomePageState extends State<MyHomePage> {
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
-            //デフォルトのリスト
-            FocusRest(
-              title: "デフォルト",
-              focusM: 25,
-              focusS: 0,
-              restM: 5,
-              restS: 0,
-            ).TimerSet(context),
-            //短めのリスト
-            FocusRest(
-              title: "短め",
-              focusM: 10,
-              focusS: 0,
-              restM: 3,
-              restS: 0,
-            ).TimerSet(context),
             //テストのリスト
             FocusRest(
               title: "テスト",
@@ -108,15 +145,27 @@ class _MyHomePageState extends State<MyHomePage> {
               restM: 0,
               restS: 3,
             ).TimerSet(context),
+            for (FocusRest s in focusTimerList) s.TimerSet(context),
             ListTile(
               title: Center(
                 child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
               ),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (context) => SetTimer()),
-                );
+              onTap: () async {
+                FocusRest testNum =
+                    await Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (context) => SetTimer(),
+                          ),
+                        )
+                        as FocusRest;
+                print(testNum.focusM);
+
+                //TODO:うまく更新されないのでそこを直す
+                setState(() {
+                  focusTimerList.add(testNum);
+                });
+                savePresets(focusTimerList);
               },
             ),
           ],

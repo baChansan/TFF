@@ -16,6 +16,25 @@ class FocusRest {
     required this.restS,
   });
 
+  // JSONに変換するためのメソッド
+  Map<String, dynamic> toJson() => {
+    'name': title,
+    'focusM': focusM,
+    'focusS': focusS,
+    'restM': restM,
+    'restS': restS,
+  };
+  // JSONからオブジェクトを生成するためのファクトリコンストラクタ
+  factory FocusRest.fromJson(Map<String, dynamic> json) {
+    return FocusRest(
+      title: json['name'],
+      focusM: json['focusM'],
+      focusS: json['focusS'],
+      restM: json['restM'],
+      restS: json['restS'],
+    );
+  }
+
   Widget TimerSet(BuildContext context) {
     return ListTile(
       title: Text(title, style: TextStyle(fontSize: 20)),
