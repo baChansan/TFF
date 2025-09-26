@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/focus_rest.dart';
 
-class SetTimer extends StatefulWidget {
-  const SetTimer({super.key});
+class SetFocusTimer extends StatefulWidget {
+  const SetFocusTimer({super.key});
   @override
-  State<SetTimer> createState() => _SetTimer();
+  State<SetFocusTimer> createState() => _SetFocusTimer();
 }
 
-class _SetTimer extends State<SetTimer> {
+class _SetFocusTimer extends State<SetFocusTimer> {
   // コントローラーを使い入力を管理する
   final titleController = TextEditingController();
   final focusMController = TextEditingController();
@@ -129,6 +129,7 @@ class _SetTimer extends State<SetTimer> {
               ),
             ],
           ),
+          //--------------------------------------------------------------------
           SizedBox(height: 200),
           OutlinedButton(
             onPressed: () {

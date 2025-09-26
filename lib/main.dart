@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/normal_timer_set.dart';
-import 'set_timer.dart';
+import 'set_focus_timer.dart';
+import 'set_normal_timer.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:shared_preferences/shared_preferences.dart'; //アプリを閉じてもタイマーのデータを保存するためのもの
 import 'dart:convert';
 
 //flutter pub add flutter_local_notificationsをインストール（通知機能のため）
+
+//TODO: シンプルな時計も作りたい（画面いっぱいに表示して、設定した時間になったら読み上げる機能を付ける）
 
 void main() {
   runApp(const MyApp());
@@ -37,14 +40,18 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   //現在選択しているモードの値を保存(0はタイマー、1はフォーカスタイマー)
   int selectedMode = 0;
+
   //通知を扱うためのクラスのインスタンス化
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
+
   //各タイマーのデータを保存
+  List<NormalTimerSet> normalTimerList = [];
   List<FocusRest> focusTimerList = [];
+
   //SharedPreferencesは文字列で保存するため、リストを文字列化して保存し、文字列をリストに変換することで使用する。
   //shared_preferencesによるFocusRest型のデータの保存を行う関数
-  Future<void> savePresets(List<FocusRest> presets) async {
+  Future<void> saveFocusTimer(List<FocusRest> presets) async {
     final prefs = await SharedPreferences.getInstance();
 
     // 1. リストの各オブジェクトを.toJson()でMapに変換(toJosonはFocusRestで定義している)
@@ -56,14 +63,26 @@ class _MyHomePageState extends State<MyHomePage> {
     final String jsonString = json.encode(jsonList);
 
     // 3. 変換した文字列をSharedPreferencesに保存
-    await prefs.setString('timer_presets', jsonString);
+    await prefs.setString('focus_timer', jsonString);
+  }
+
+  Future<void> saveNormalTimer(List<NormalTimerSet> presets) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final List<Map<String, dynamic>> jsonList = presets
+        .map((p) => p.toJson())
+        .toList();
+
+    final String jsonString = json.encode(jsonList);
+
+    await prefs.setString('normal_timer', jsonString);
   }
 
   //shared_preferencesに保存したデータを返す（利用する）関数
-  Future<List<FocusRest>> loadPresets() async {
+  Future<List<FocusRest>> loadFocusTimer() async {
     final prefs = await SharedPreferences.getInstance();
     //保存していた文字列を取得する
-    final String? jsonString = prefs.getString('timer_presets');
+    final String? jsonString = prefs.getString('focus_timer');
 
     // データがなければ空のリストを返す
     if (jsonString == null) {
@@ -81,14 +100,36 @@ class _MyHomePageState extends State<MyHomePage> {
     return presets;
   }
 
+  Future<List<NormalTimerSet>> loadNormalTimer() async {
+    final prefs = await SharedPreferences.getInstance();
+    //保存していた文字列を取得する
+    final String? jsonString = prefs.getString('normal_timer');
+
+    // データがなければ空のリストを返す
+    if (jsonString == null) {
+      return [];
+    }
+
+    // 1. JSON文字列をjson.decode()でリストに戻す
+    final List<dynamic> jsonList = json.decode(jsonString);
+
+    // 2. リストの各要素を.fromJson()でTimerPresetオブジェクトに変換(fromJsonはFocusRestで定義済み)
+    final List<NormalTimerSet> presets = jsonList
+        .map((json) => NormalTimerSet.fromJson(json))
+        .toList();
+
+    return presets;
+  }
+
   //shared_preferencesによって保存していたデータをfocusTimerListに格納
   Future<void> _loadData() async {
     // await を使って非同期関数の結果を待つ
-    List<FocusRest> loadedPresets = await loadPresets();
-
+    List<FocusRest> loadedFocus = await loadFocusTimer();
+    List<NormalTimerSet> loadedNormal = await loadNormalTimer();
     // 結果を setState() で状態に反映
     setState(() {
-      focusTimerList = loadedPresets;
+      focusTimerList = loadedFocus;
+      normalTimerList = loadedNormal;
     });
   }
 
@@ -114,21 +155,26 @@ class _MyHomePageState extends State<MyHomePage> {
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
-            //デフォルトのリスト
-            NormalTimerSet(
-              title: "25分",
-              focusM: 25,
-              focusS: 0,
-            ).TimerSet(context),
-            //短めのリスト
-            NormalTimerSet(
-              title: "10分",
-              focusM: 10,
-              focusS: 0,
-            ).TimerSet(context),
-            //テストのリスト
-            NormalTimerSet(title: "1分", focusM: 1, focusS: 0).TimerSet(context),
-            NormalTimerSet(title: "3秒", focusM: 0, focusS: 3).TimerSet(context),
+            for (NormalTimerSet s in normalTimerList) s.TimerSet(context),
+            ListTile(
+              title: Center(
+                child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
+              ),
+              onTap: () async {
+                NormalTimerSet testNum =
+                    await Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (context) => SetNormalTimer(),
+                          ),
+                        )
+                        as NormalTimerSet;
+                setState(() {
+                  normalTimerList.add(testNum); //リストにタイマーの設定を追加
+                });
+                saveNormalTimer(normalTimerList); //関数によって保存
+              },
+            ),
           ],
         ),
       ),
@@ -155,17 +201,14 @@ class _MyHomePageState extends State<MyHomePage> {
                     await Navigator.push(
                           context,
                           MaterialPageRoute<void>(
-                            builder: (context) => SetTimer(),
+                            builder: (context) => SetFocusTimer(),
                           ),
                         )
                         as FocusRest;
-                print(testNum.focusM);
-
-                //TODO:うまく更新されないのでそこを直す
                 setState(() {
-                  focusTimerList.add(testNum);
+                  focusTimerList.add(testNum); //リストにタイマーの設定を追加
                 });
-                savePresets(focusTimerList);
+                saveFocusTimer(focusTimerList); //関数によって保存
               },
             ),
           ],

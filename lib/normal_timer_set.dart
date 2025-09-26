@@ -12,6 +12,21 @@ class NormalTimerSet {
     required this.focusS,
   });
 
+  // JSONに変換するためのメソッド
+  Map<String, dynamic> toJson() => {
+    'name': title,
+    'focusM': focusM,
+    'focusS': focusS,
+  };
+  // JSONからオブジェクトを生成するためのファクトリコンストラクタ
+  factory NormalTimerSet.fromJson(Map<String, dynamic> json) {
+    return NormalTimerSet(
+      title: json['name'],
+      focusM: json['focusM'],
+      focusS: json['focusS'],
+    );
+  }
+
   Widget TimerSet(BuildContext context) {
     return ListTile(
       title: Text(title, style: TextStyle(fontSize: 20)),
