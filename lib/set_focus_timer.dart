@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/focus_rest.dart';
+//タイマーを設定できるようにする
 
 class SetFocusTimer extends StatefulWidget {
   const SetFocusTimer({super.key});

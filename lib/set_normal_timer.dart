@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'normal_timer_set.dart';
+//タイマーを設定できるようにする
 
 class SetNormalTimer extends StatefulWidget {
   const SetNormalTimer({super.key});

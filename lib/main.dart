@@ -155,6 +155,11 @@ class _MyHomePageState extends State<MyHomePage> {
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
+            NormalTimerSet(
+              title: "テスト",
+              focusM: 0,
+              focusS: 5,
+            ).TimerSet(context),
             for (NormalTimerSet s in normalTimerList) s.TimerSet(context),
             ListTile(
               title: Center(

@@ -112,6 +112,18 @@ class _NormalTimer extends State<NormalTimer> {
     }
   }
 
+  //タイマーをリセットする関数
+  void resetTimer() {
+    setState(() {
+      if (timerRunning) normalTimer?.cancel(); //タイマーが動いていたら関数を止める
+      timerRunning = false;
+      timerCounter = widget.focusM * 60 + widget.focusS;
+      minuteTime = timerCounter ~/ 60 /*~/は商を求める演算子*/;
+      secondTime = timerCounter % 60;
+      timerIcon = Icons.play_circle_fill;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -141,14 +153,26 @@ class _NormalTimer extends State<NormalTimer> {
             //
             SizedBox(height: 200),
             //ボタン
-            IconButton(
-              onPressed: () {
-                //TODO:アイコンをタップすると時間がスタートするようにする
-                if (timerCounter > 0) startTimer(); //タイマー関数を起動
-              },
-              icon: Icon(timerIcon, size: 150),
+            Row(
+              children: [
+                Spacer(flex: 3), //flexの値が多いとSpacerでの空白になる割合が増える
+                IconButton(
+                  onPressed: () {
+                    if (timerCounter > 0) startTimer(); //タイマー関数を起動
+                  },
+                  icon: Icon(timerIcon, size: 150),
+                ),
+                SizedBox(width: 15),
+                //タイマーの時間をリセットする
+                IconButton(
+                  onPressed: () {
+                    resetTimer();
+                  },
+                  icon: Icon(Icons.refresh, size: 50),
+                ),
+                Spacer(), //flexの初期値は1
+              ],
             ),
-            //TODO:スタート/ストップアイコンの横にリセットするアイコンと機能を付ける
           ],
         ),
       ),
