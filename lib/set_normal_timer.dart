@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'normal_timer_set.dart';
 //タイマーを設定できるようにする
@@ -23,6 +24,70 @@ class _SetNormalTimer extends State<SetNormalTimer> {
     super.dispose();
   }
 
+  int minute = 0;
+  int second = 0;
+
+  //ピッカーを呼び出す関数
+  void showTimerpicker(BuildContext context) {
+    //画面下から表示する
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 250,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //分のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: minute,
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        minute = i;
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: List.generate(60, (i) => Text('$i 分')),
+                  ),
+                ),
+                //秒のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: second,
+                    ),
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        second = i;
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: List.generate(60, (i) => Text('$i 秒')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,8 +109,10 @@ class _SetNormalTimer extends State<SetNormalTimer> {
           SizedBox(height: 100),
           //タイマーの名前を記入----------------------------------------------------
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Text("      タイマーの名前"),
+              SizedBox(width: 15),
+              Text("タイマーの名前"),
               SizedBox(width: 30),
               SizedBox(
                 width: 225,
@@ -56,41 +123,29 @@ class _SetNormalTimer extends State<SetNormalTimer> {
                   decoration: InputDecoration(hintText: "タイマーの名前"),
                 ),
               ),
+              SizedBox(width: 15),
             ],
           ),
-          SizedBox(height: 30),
-          //作業時間の入力-------------------------------------------------------
+          SizedBox(height: 100),
+          //タイマーの時間の入力-------------------------------------------------------
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Text("      時間"),
-              SizedBox(width: 73),
-              SizedBox(
-                width: 100,
-                //入力部分
-                child: TextField(
-                  controller: focusMController,
-                  //hitTextは入力欄に何も書かれていないときに表示するテキスト
-                  decoration: InputDecoration(hintText: "分"),
-                  //キーボードの種類を自動的に数字にする
-                  keyboardType: TextInputType.number,
-                ),
+              SizedBox(width: 15),
+              Text("タイマーの時間"),
+              SizedBox(width: 40),
+              Text(
+                "${minute.toString().padLeft(2, '0')}:${second.toString().padLeft(2, '0')}",
+                style: TextStyle(fontSize: 40),
               ),
-              SizedBox(width: 10),
-              Text(":", style: TextStyle(fontSize: 20)),
-              SizedBox(width: 10),
-              SizedBox(
-                width: 100,
-                //入力部分
-                child: TextField(
-                  controller: focusSController,
-                  //hitTextは入力欄に何も書かれていないときに表示するテキスト
-                  decoration: InputDecoration(hintText: "秒"),
-                  //キーボードの種類を自動的に数字にする
-                  keyboardType: TextInputType.number,
-
-                  //入力が完了したときの処理
-                ),
+              SizedBox(width: 30),
+              OutlinedButton(
+                onPressed: () {
+                  showTimerpicker(context);
+                },
+                child: Text("変更する"),
               ),
+              SizedBox(width: 15),
             ],
           ),
 
@@ -105,39 +160,26 @@ class _SetNormalTimer extends State<SetNormalTimer> {
                 );
                 //snackBarを定義したのちに以下を実行する
                 ScaffoldMessenger.of(context).showSnackBar(snackBar);
+              } else if (minute == 0 && second == 0) {
+                final snackBar = SnackBar(
+                  content: const Text("時間を設定してください"),
+                  backgroundColor: const Color.fromARGB(255, 245, 46, 245),
+                );
+                //snackBarを定義したのちに以下を実行する
+                ScaffoldMessenger.of(context).showSnackBar(snackBar);
               } else {
-                try {
-                  //ボタンを押されたときに入力されていたものをint型に変換
-                  //それが数字じゃなかったときにエラーメッセージを表示
-                  //コントローラー名.textで値を取得できる
-                  int focusM_num = int.parse(focusMController.text);
-                  int focusS_num = int.parse(focusSController.text);
-                  //入力された値をmain.dartへFocusRest型として返す
-                  Navigator.pop(
-                    context,
-                    NormalTimerSet(
-                      title: titleController.text,
-                      focusM: focusM_num,
-                      focusS: focusS_num,
-                    ),
-                  );
-                } on FormatException {
-                  //警告文の表示の処理
-                  final snackBar = SnackBar(
-                    content: const Text("タイマーの時間には数字を入力してください"),
-                    backgroundColor: const Color.fromARGB(255, 245, 46, 245),
-                  );
-                  //snackBarを定義したのちに以下を実行する
-                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                } catch (e) {
-                  //警告文の表示の処理
-                  final snackBar = SnackBar(
-                    content: const Text("例外処理が起こっています"),
-                    backgroundColor: const Color.fromARGB(255, 245, 46, 245),
-                  );
-                  //snackBarを定義したのちに以下を実行する
-                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                }
+                //ボタンを押されたときに入力されていたものをint型に変換
+                //それが数字じゃなかったときにエラーメッセージを表示
+                //コントローラー名.textで値を取得できる
+                //入力された値をmain.dartへFocusRest型として返す
+                Navigator.pop(
+                  context,
+                  NormalTimerSet(
+                    title: titleController.text,
+                    focusM: minute,
+                    focusS: second,
+                  ),
+                );
               }
             },
             child: const Text('OK', style: TextStyle(fontSize: 20)),

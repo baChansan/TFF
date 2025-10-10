@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/normal_timer_set.dart';
+import 'package:focus_timer/watch.dart';
 import 'set_focus_timer.dart';
 import 'set_normal_timer.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:shared_preferences/shared_preferences.dart'; //アプリを閉じてもタイマーのデータを保存するためのもの
 import 'dart:convert';
+import 'watch.dart';
+import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 
 //flutter pub add flutter_local_notificationsをインストール（通知機能のため）
 
 //TODO: シンプルな時計も作りたい（画面いっぱいに表示して、設定した時間になったら読み上げる機能を付ける）
 
 void main() {
+  //画面を横向きにする(アプリ全体に適応するときはrunAppの前に記述)-----------
+  // ウィジェットバインディングが初期化されるのを確実にする
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 画面の向きを横向きのみに固定
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp, // 縦向き（通常）
+  ]);
+  //------------------------------------------------------------------
   runApp(const MyApp());
 }
 
@@ -38,7 +50,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  //現在選択しているモードの値を保存(0はタイマー、1はフォーカスタイマー)
+  //現在選択しているモードの値を保存(0はタイマー、1はフォーカスタイマー、2は時計)
   int selectedMode = 0;
 
   //通知を扱うためのクラスのインスタンス化
@@ -161,23 +173,25 @@ class _MyHomePageState extends State<MyHomePage> {
               focusS: 5,
             ).TimerSet(context),
             for (NormalTimerSet s in normalTimerList) s.TimerSet(context),
+            //タイマーを追加するための欄
             ListTile(
               title: Center(
                 child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
               ),
               onTap: () async {
-                NormalTimerSet testNum =
-                    await Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (context) => SetNormalTimer(),
-                          ),
-                        )
-                        as NormalTimerSet;
-                setState(() {
-                  normalTimerList.add(testNum); //リストにタイマーの設定を追加
-                });
-                saveNormalTimer(normalTimerList); //関数によって保存
+                Object? testNum = await Navigator.push(
+                  context,
+                  MaterialPageRoute<NormalTimerSet>(
+                    builder: (context) => const SetNormalTimer(),
+                  ),
+                );
+                //保存されずに戻るボタンを押されたときと分岐させる
+                if (testNum != null && testNum is NormalTimerSet) {
+                  setState(() {
+                    normalTimerList.add(testNum); //リストにタイマーの設定を追加
+                  });
+                  saveNormalTimer(normalTimerList); //関数によって保存
+                }
               },
             ),
           ],
@@ -219,7 +233,25 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),
-      //
+      //------------------------------------------------------2 watch------------------------------------------------------
+      //TODO:時計を横画面でいっぱいに表示する機能を追加する
+      SizedBox(
+        height: 500,
+        child: ListView /*（スクロール可能な）リストの表示*/ (
+          children: [
+            ListTile(
+              title: Text("テスト", style: TextStyle(fontSize: 20)),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (context) => Watch()),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+      //------------------------------------------------------------------------------------------------------------------------
     ];
     //アイコンがタップされたときの処理(selectedModeをコールバックで取得するindexに置き換え)
     void onTappedChange(int index) {
@@ -228,12 +260,16 @@ class _MyHomePageState extends State<MyHomePage> {
       });
     }
 
+    //AppBarの上のタイトルの文字を変更
     String menuTitle = "";
     if (selectedMode == 0) {
       menuTitle = "Timer";
     } else if (selectedMode == 1) {
       menuTitle = "FocuTimer";
+    } else if (selectedMode == 2) {
+      menuTitle = "Watch";
     }
+
     return Scaffold(
       //画面上部の部分
       appBar: AppBar(
@@ -261,6 +297,7 @@ class _MyHomePageState extends State<MyHomePage> {
             icon: Icon(Icons.hourglass_full),
             label: 'Focus Timer',
           ),
+          BottomNavigationBarItem(icon: Icon(Icons.watch), label: 'Watch'),
         ],
         currentIndex: selectedMode, //今現在アクティブなページ番号を指定
         onTap: onTappedChange,
