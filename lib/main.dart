@@ -13,6 +13,7 @@ import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 //flutter pub add flutter_local_notificationsをインストール（通知機能のため）
 
 //TODO: シンプルな時計も作りたい（画面いっぱいに表示して、設定した時間になったら読み上げる機能を付ける）
+//TODO: ：を押した時に削除すると言う項目を出して確認画面を出したのちにリストから削除する機能をつける
 
 void main() {
   //画面を横向きにする(アプリ全体に適応するときはrunAppの前に記述)-----------
@@ -169,6 +170,7 @@ class _MyHomePageState extends State<MyHomePage> {
           children: [
             NormalTimerSet(
               title: "テスト",
+              focusH: 0,
               focusM: 0,
               focusS: 5,
             ).TimerSet(context),
@@ -216,18 +218,18 @@ class _MyHomePageState extends State<MyHomePage> {
                 child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
               ),
               onTap: () async {
-                FocusRest testNum =
-                    await Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (context) => SetFocusTimer(),
-                          ),
-                        )
-                        as FocusRest;
-                setState(() {
-                  focusTimerList.add(testNum); //リストにタイマーの設定を追加
-                });
-                saveFocusTimer(focusTimerList); //関数によって保存
+                Object? testNum = await Navigator.push(
+                  context,
+                  MaterialPageRoute<FocusRest>(
+                    builder: (context) => SetFocusTimer(),
+                  ),
+                );
+                if (testNum != null && testNum is FocusRest) {
+                  setState(() {
+                    focusTimerList.add(testNum); //リストにタイマーの設定を追加
+                  });
+                  saveFocusTimer(focusTimerList); //関数によって保存
+                }
               },
             ),
           ],

@@ -73,6 +73,13 @@ class _FocusTimer extends State<FocusTimer> {
     initNotifications();
   }
 
+  @override
+  void dispose() {
+    focusTimer?.cancel();
+    restTimer?.cancel();
+    super.dispose();
+  }
+
   //通知を表示するための設定
   void showFinish() async {
     //通知内容の設定

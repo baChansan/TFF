@@ -4,10 +4,12 @@ import 'package:focus_timer/normal_timer.dart';
 //タイマーの名前、時間を受け取ってそれを用いて画面遷移を行う
 class NormalTimerSet {
   final String title;
+  final int focusH;
   final int focusM;
   final int focusS;
   const NormalTimerSet({
     required this.title,
+    required this.focusH,
     required this.focusM,
     required this.focusS,
   });
@@ -15,6 +17,7 @@ class NormalTimerSet {
   // JSONに変換するためのメソッド
   Map<String, dynamic> toJson() => {
     'name': title,
+    'focusH': focusH,
     'focusM': focusM,
     'focusS': focusS,
   };
@@ -22,6 +25,7 @@ class NormalTimerSet {
   factory NormalTimerSet.fromJson(Map<String, dynamic> json) {
     return NormalTimerSet(
       title: json['name'],
+      focusH: json['focusH'],
       focusM: json['focusM'],
       focusS: json['focusS'],
     );
@@ -36,8 +40,12 @@ class NormalTimerSet {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (context) =>
-                NormalTimer(title: title, focusM: focusM, focusS: focusS),
+            builder: (context) => NormalTimer(
+              title: title,
+              focusH: focusH,
+              focusM: focusM,
+              focusS: focusS,
+            ),
           ),
         );
       },

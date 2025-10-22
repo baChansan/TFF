@@ -5,11 +5,13 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'; /
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
   final String title;
+  final int focusH;
   final int focusM /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
   final int focusS;
   const NormalTimer({
     super.key,
     required this.title,
+    required this.focusH,
     required this.focusM,
     required this.focusS,
   });
@@ -24,6 +26,7 @@ class _NormalTimer extends State<NormalTimer> {
   //総残り時間(仮の値)
   int timerCounter = 0;
   //残り時間の分表示と秒表示（仮の値）
+  int hourTime = 0;
   int minuteTime = 0;
   int secondTime = 0;
   //タイマーが動いている時をtrueとする
@@ -51,13 +54,20 @@ class _NormalTimer extends State<NormalTimer> {
   @override
   void initState() /*起動時に行う操作*/ {
     super.initState();
-    timerCounter = widget.focusM * 60 + widget.focusS;
+    timerCounter = widget.focusH * 3600 + widget.focusM * 60 + widget.focusS;
     //focusはfinalな変数で実行中に代入されないと値が決まらないので
     //起動前に値が代入されるからこの中で値を定義する
     //また'widget.'の形で変数にアクセスできる。
-    minuteTime = timerCounter ~/ 60;
+    hourTime = timerCounter ~/ 3600;
+    minuteTime = timerCounter % 3600 ~/ 60;
     secondTime = timerCounter % 60;
     initNotifications();
+  }
+
+  @override
+  void dispose() {
+    normalTimer?.cancel();
+    super.dispose();
   }
 
   void showFinish() async {
@@ -99,7 +109,8 @@ class _NormalTimer extends State<NormalTimer> {
       normalTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         setState(() {
           timerCounter--;
-          minuteTime = timerCounter ~/ 60 /*~/は商を求める演算子*/;
+          hourTime = timerCounter ~/ 3600;
+          minuteTime = timerCounter % 3600 ~/ 60 /*~/は商を求める演算子*/;
           secondTime = timerCounter % 60;
           if (timerCounter <= 0) /*残り時間が０になったらタイマーを止める*/ {
             setState(() => timerRunning = false);
@@ -117,8 +128,9 @@ class _NormalTimer extends State<NormalTimer> {
     setState(() {
       if (timerRunning) normalTimer?.cancel(); //タイマーが動いていたら関数を止める
       timerRunning = false;
-      timerCounter = widget.focusM * 60 + widget.focusS;
-      minuteTime = timerCounter ~/ 60 /*~/は商を求める演算子*/;
+      timerCounter = widget.focusH * 3600 + widget.focusM * 60 + widget.focusS;
+      hourTime = timerCounter ~/ 3600;
+      minuteTime = timerCounter % 3600 ~/ 60;
       secondTime = timerCounter % 60;
       timerIcon = Icons.play_circle_fill;
     });
@@ -147,8 +159,8 @@ class _NormalTimer extends State<NormalTimer> {
             //タイム
             Text(
               //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
-              "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
-              style: TextStyle(fontSize: 110, color: Colors.deepPurpleAccent),
+              "${hourTime..toString().padLeft(2, '0')}:${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
+              style: TextStyle(fontSize: 100, color: Colors.deepPurpleAccent),
             ),
             //
             SizedBox(height: 200),

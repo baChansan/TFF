@@ -12,18 +12,15 @@ class SetNormalTimer extends StatefulWidget {
 class _SetNormalTimer extends State<SetNormalTimer> {
   // コントローラーを使い入力を管理する
   final titleController = TextEditingController();
-  final focusMController = TextEditingController();
-  final focusSController = TextEditingController();
 
   @override
   // ウィジェットが破棄されるときにコントローラーを解放する
   void dispose() {
     titleController.dispose();
-    focusMController.dispose();
-    focusSController.dispose();
     super.dispose();
   }
 
+  int hour = 0;
   int minute = 0;
   int second = 0;
 
@@ -39,6 +36,27 @@ class _SetNormalTimer extends State<SetNormalTimer> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
+                //時間のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: hour,
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        hour = i;
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: List.generate(100, (i) => Text('$i 時間')),
+                  ),
+                ),
                 //分のピッカー
                 SizedBox(
                   width: 100,
@@ -133,12 +151,12 @@ class _SetNormalTimer extends State<SetNormalTimer> {
             children: [
               SizedBox(width: 15),
               Text("タイマーの時間"),
-              SizedBox(width: 40),
+              SizedBox(width: 25),
               Text(
-                "${minute.toString().padLeft(2, '0')}:${second.toString().padLeft(2, '0')}",
-                style: TextStyle(fontSize: 40),
+                "$hour:${minute.toString().padLeft(2, '0')}:${second.toString().padLeft(2, '0')}",
+                style: TextStyle(fontSize: 30),
               ),
-              SizedBox(width: 30),
+              SizedBox(width: 25),
               OutlinedButton(
                 onPressed: () {
                   showTimerpicker(context);
@@ -160,7 +178,7 @@ class _SetNormalTimer extends State<SetNormalTimer> {
                 );
                 //snackBarを定義したのちに以下を実行する
                 ScaffoldMessenger.of(context).showSnackBar(snackBar);
-              } else if (minute == 0 && second == 0) {
+              } else if (hour == 0 && minute == 0 && second == 0) {
                 final snackBar = SnackBar(
                   content: const Text("時間を設定してください"),
                   backgroundColor: const Color.fromARGB(255, 245, 46, 245),
@@ -176,6 +194,7 @@ class _SetNormalTimer extends State<SetNormalTimer> {
                   context,
                   NormalTimerSet(
                     title: titleController.text,
+                    focusH: hour,
                     focusM: minute,
                     focusS: second,
                   ),
