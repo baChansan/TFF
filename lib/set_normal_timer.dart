@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'normal_timer_set.dart';
+import 'make_normal_timer.dart';
 //タイマーを設定できるようにする
 
 class SetNormalTimer extends StatefulWidget {
@@ -192,7 +192,7 @@ class _SetNormalTimer extends State<SetNormalTimer> {
                 //入力された値をmain.dartへFocusRest型として返す
                 Navigator.pop(
                   context,
-                  NormalTimerSet(
+                  MakeNormalTimer(
                     title: titleController.text,
                     focusH: hour,
                     focusM: minute,
