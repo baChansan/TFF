@@ -4,18 +4,48 @@ import 'package:focus_timer/focus_rest.dart';
 //タイマーを設定できるようにする
 
 class SetFocusTimer extends StatefulWidget {
-  const SetFocusTimer({super.key});
+  final String t;
+  final int fM;
+  final int fS;
+  final int rM;
+  final int rS;
+  const SetFocusTimer({
+    super.key,
+    this.t = "",
+    this.fM = 0,
+    this.fS = 0,
+    this.rM = 0,
+    this.rS = 0,
+  });
+  const SetFocusTimer.changeSet({
+    super.key,
+    required this.t,
+    required this.fM,
+    required this.fS,
+    required this.rM,
+    required this.rS,
+  });
   @override
   State<SetFocusTimer> createState() => _SetFocusTimer();
 }
 
 class _SetFocusTimer extends State<SetFocusTimer> {
   // コントローラーを使い入力を管理する
-  final titleController = TextEditingController();
-  int focusM = 0;
-  int focusS = 0;
-  int restM = 0;
-  int restS = 0;
+  late TextEditingController titleController;
+  late int focusM;
+  late int focusS;
+  late int restM;
+  late int restS;
+
+  @override
+  void initState() {
+    super.initState();
+    titleController = TextEditingController(text: widget.t);
+    focusM = widget.fM;
+    focusS = widget.fS;
+    restM = widget.rM;
+    restS = widget.rS;
+  }
 
   @override
   // ウィジェットが破棄されるときにコントローラーを解放する

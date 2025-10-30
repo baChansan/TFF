@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
+import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 
 //通常のカウントダウンタイマーの構築
 class Watch extends StatefulWidget {
@@ -37,6 +38,8 @@ class _Watch extends State<Watch> {
     //フルスクリーンモードにする
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     startWatch();
+    //画面の電源が勝手に落ちないようにする
+    WakelockPlus.toggle(enable: true);
   }
 
   @override
@@ -49,6 +52,8 @@ class _Watch extends State<Watch> {
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp, // 縦向き（通常）
     ]);
+    //画面が勝手に落ちないようにしていたのを無効にする
+    WakelockPlus.toggle(enable: false);
     super.dispose();
   }
 

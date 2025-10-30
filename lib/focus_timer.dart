@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
+import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 
 //JSON->データをテキスト形式で表現する方法
 
@@ -71,12 +72,15 @@ class _FocusTimer extends State<FocusTimer> {
     minuteTime = timerCounter ~/ 60;
     secondTime = timerCounter % 60;
     initNotifications();
+    //画面の電源が勝手に落ちないようにする
+    WakelockPlus.toggle(enable: true);
   }
 
   @override
   void dispose() {
     focusTimer?.cancel();
     restTimer?.cancel();
+    WakelockPlus.toggle(enable: false);
     super.dispose();
   }
 

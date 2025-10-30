@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:focus_timer/set_focus_timer.dart';
 import 'focus_timer.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:provider/provider.dart'; //状態管理パッケージ
@@ -56,6 +57,7 @@ class FocusRest {
             TextButton(
               child: Text("OK"),
               onPressed: () {
+                Navigator.of(dialogContext).pop(); //ダイアログを閉じる
                 final focusTimerList = context
                     .read<ChangeListState>()
                     .focusTimerList;
@@ -70,8 +72,6 @@ class FocusRest {
                     break;
                   }
                 }
-
-                Navigator.of(dialogContext).pop();
               },
             ),
           ],
@@ -93,6 +93,76 @@ class FocusRest {
         //削除が押されたときにダイアログを表示したのち削除する
         if (result == "delete") {deleteshowDialog(context)},
       ],
+    );
+  }
+
+  //設定したタイマーの時間などを確認、変更する
+  void showCheckNormalTimer(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, //画面の外をタップしても消えないようにする
+      builder: (BuildContext dialogContext) {
+        Object? newTimer; //設定変更後の値を保存
+        //focus timeの時間を文字列で保存
+        String focusTimeString =
+            "${focusM.toString().padLeft(2, '0')}:${focusS.toString().padLeft(2, '0')}";
+        //rest timeの時間を文字列で保存
+        String restTimeString =
+            "${restM.toString().padLeft(2, '0')}:${restS.toString().padLeft(2, '0')}";
+        return AlertDialog(
+          title: Text("$titleの詳細"), //ダイアログのタイトル
+          //ダイアログの警告文 TODO:表示のしかたをもう少しいい感じにしたい
+          content: Text(
+            "設定されている時間\nfocus time: $focusTimeString\nrest time: $restTimeString",
+          ),
+          actions: [
+            //変更ボタン(設定の変更をできる)
+            TextButton(
+              child: Text("変更する"),
+              onPressed: () async {
+                Navigator.of(dialogContext).pop(); //ダイアログを閉じる
+                newTimer = await Navigator.push(
+                  context,
+                  MaterialPageRoute<FocusRest>(
+                    builder: (context) => SetFocusTimer.changeSet(
+                      t: title,
+                      fM: focusM,
+                      fS: focusS,
+                      rM: restM,
+                      rS: restS,
+                    ),
+                  ),
+                );
+                //値の変更を行う
+                if (newTimer != null && newTimer is FocusRest) {
+                  for (
+                    int i = 0;
+                    i < context.read<ChangeListState>().focusTimerList.length;
+                    i++
+                  ) {
+                    if (context
+                            .read<ChangeListState>()
+                            .focusTimerList[i]
+                            .title ==
+                        title) {
+                      context.read<ChangeListState>().changeFocusTimerList(
+                        i,
+                        newTimer as FocusRest,
+                      );
+                      break;
+                    }
+                  }
+                }
+              },
+            ),
+            //okボタン
+            TextButton(
+              child: Text("OK"),
+              onPressed: () => Navigator.of(dialogContext).pop(), //ダイアログを閉じる
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -124,6 +194,7 @@ class FocusRest {
           IconButton(
             onPressed: () {
               //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
+              showCheckNormalTimer(context);
             },
             icon: Icon(Icons.timer),
           ),

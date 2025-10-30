@@ -4,14 +4,45 @@ import 'make_normal_timer.dart';
 //タイマーを設定できるようにする
 
 class SetNormalTimer extends StatefulWidget {
-  const SetNormalTimer({super.key});
+  final String t;
+  final int h;
+  final int m;
+  final int s;
+  const SetNormalTimer({
+    super.key,
+    this.t = "",
+    this.h = 0,
+    this.m = 0,
+    this.s = 0,
+  });
+  const SetNormalTimer.chengeSet({
+    super.key,
+    required this.t,
+    required this.h,
+    required this.m,
+    required this.s,
+  });
+
   @override
   State<SetNormalTimer> createState() => _SetNormalTimer();
 }
 
 class _SetNormalTimer extends State<SetNormalTimer> {
   // コントローラーを使い入力を管理する
-  final titleController = TextEditingController();
+  late final TextEditingController titleController;
+
+  late int hour;
+  late int minute;
+  late int second;
+
+  @override
+  void initState() {
+    super.initState();
+    hour = widget.h;
+    minute = widget.m;
+    second = widget.s;
+    titleController = TextEditingController(text: widget.t);
+  }
 
   @override
   // ウィジェットが破棄されるときにコントローラーを解放する
@@ -19,10 +50,6 @@ class _SetNormalTimer extends State<SetNormalTimer> {
     titleController.dispose();
     super.dispose();
   }
-
-  int hour = 0;
-  int minute = 0;
-  int second = 0;
 
   //ピッカーを呼び出す関数
   void showTimerpicker(BuildContext context) {

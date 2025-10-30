@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/normal_timer.dart';
+import 'package:focus_timer/set_normal_timer.dart';
 import 'package:provider/provider.dart'; //状態管理パッケージ
 
 //タイマーの名前、時間を受け取ってそれを用いて画面遷移を行う
@@ -59,7 +60,7 @@ class MakeNormalTimer {
                 for (int i = 0; i < normalTimerList.length; i++) {
                   if (normalTimerList[i].title == title) {
                     //providerを用いて状態を更新
-                    context.read<ChangeListState>().updateNormalTimerList(i);
+                    context.read<ChangeListState>().deleteNormalTimerList(i);
                     //SharedPreferencesに更新したリストをセーブする
                     context.read<ChangeListState>().saveNormalTimer(
                       context.read<ChangeListState>().normalTimerList,
@@ -93,6 +94,68 @@ class MakeNormalTimer {
     );
   }
 
+  //設定したタイマーの時間などを確認、変更する
+  void showCheckNormalTimer(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, //画面の外をタップしても消えないようにする
+      builder: (BuildContext dialogContext) {
+        Object? newTimer; //設定変更後の値を保存
+        return AlertDialog(
+          title: Text("$titleの詳細"), //ダイアログのタイトル
+          content: Text(
+            "設定されている時間: ${focusH.toString().padLeft(2, '0')}:${focusM.toString().padLeft(2, '0')}:${focusS.toString().padLeft(2, '0')}",
+          ), //ダイアログの警告文
+          actions: [
+            //変更ボタン(設定の変更をできる)
+            TextButton(
+              child: Text("変更する"),
+              onPressed: () async {
+                Navigator.of(dialogContext).pop(); //ダイアログを閉じる
+                newTimer = await Navigator.push(
+                  context,
+                  MaterialPageRoute<MakeNormalTimer>(
+                    builder: (context) => SetNormalTimer.chengeSet(
+                      t: title,
+                      h: focusH,
+                      m: focusM,
+                      s: focusS,
+                    ),
+                  ),
+                );
+                //値の変更を行う
+                if (newTimer != null && newTimer is MakeNormalTimer) {
+                  for (
+                    int i = 0;
+                    i < context.read<ChangeListState>().normalTimerList.length;
+                    i++
+                  ) {
+                    if (context
+                            .read<ChangeListState>()
+                            .normalTimerList[i]
+                            .title ==
+                        title) {
+                      context.read<ChangeListState>().changeNormalTimerList(
+                        i,
+                        newTimer as MakeNormalTimer,
+                      );
+                      break;
+                    }
+                  }
+                }
+              },
+            ),
+            //okボタン
+            TextButton(
+              child: Text("OK"),
+              onPressed: () => Navigator.of(dialogContext).pop(), //ダイアログを閉じる
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget TimerSet(BuildContext context) {
     return ListTile(
       title: Text(title, style: TextStyle(fontSize: 20)),
@@ -119,7 +182,7 @@ class MakeNormalTimer {
         children: [
           IconButton(
             onPressed: () {
-              //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
+              showCheckNormalTimer(context);
             },
             icon: Icon(Icons.timer),
           ),

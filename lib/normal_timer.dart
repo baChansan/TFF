@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
+import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
@@ -61,12 +62,14 @@ class _NormalTimer extends State<NormalTimer> {
     hourTime = timerCounter ~/ 3600;
     minuteTime = timerCounter % 3600 ~/ 60;
     secondTime = timerCounter % 60;
+    WakelockPlus.toggle(enable: true);
     initNotifications();
   }
 
   @override
   void dispose() {
     normalTimer?.cancel();
+    WakelockPlus.toggle(enable: false);
     super.dispose();
   }
 

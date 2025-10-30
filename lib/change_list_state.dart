@@ -26,21 +26,6 @@ class ChangeListState extends ChangeNotifier {
     notifyListeners();
   }
 
-  //値が追加されたときの処理
-  void addNormalTimerList(MakeNormalTimer m) {
-    _normalTimerList.add(m);
-    notifyListeners();
-  }
-
-  //normalタイマーリストのi番目を削除
-  void updateNormalTimerList(int i) {
-    //タイマーを削除する処理
-    _normalTimerList.removeAt(i);
-    //UIが更新されたことを通知する
-    //これによりwatchなどでこれを受け取りUIを更新する
-    notifyListeners();
-  }
-
   //リストを変更した結果をSharedPreferencesに保存する関数
   Future<void> saveNormalTimer(List<MakeNormalTimer> presets) async {
     final prefs = await SharedPreferences.getInstance();
@@ -54,25 +39,34 @@ class ChangeListState extends ChangeNotifier {
     await prefs.setString('normal_timer', jsonString);
   }
 
+  //値が追加されたときの処理
+  void addNormalTimerList(MakeNormalTimer m) {
+    _normalTimerList.add(m);
+    notifyListeners();
+  }
+
+  //normalタイマーリストのi番目を削除
+  void deleteNormalTimerList(int i) {
+    //タイマーを削除する処理
+    _normalTimerList.removeAt(i);
+    //UIが更新されたことを通知する
+    //これによりwatchなどでこれを受け取りUIを更新する
+    notifyListeners();
+  }
+
+  //i番目の要素の値を変更
+  void changeNormalTimerList(int i, MakeNormalTimer m) {
+    _normalTimerList[i] = m;
+    notifyListeners();
+    saveNormalTimer(_normalTimerList);
+  }
+
   //focusTimerに関する記述------------------------------------------------------------------
   //始めにListを作成するときに用いる
   void setFocusTimerList(List<FocusRest> l) {
     for (FocusRest f in l) {
       _focusTimerList.add(f);
     }
-    notifyListeners();
-  }
-
-  //値を追加するときに用いる
-  void addFocusTimerList(FocusRest f) {
-    _focusTimerList.add(f);
-    notifyListeners();
-  }
-
-  //focusタイマーのi番目の要素を削除する
-  void updateFocusTimerList(int i) {
-    //タイマーを削除する処理
-    _focusTimerList.removeAt(i);
     notifyListeners();
   }
 
@@ -91,5 +85,25 @@ class ChangeListState extends ChangeNotifier {
 
     // 3. 変換した文字列をSharedPreferencesに保存
     await prefs.setString('focus_timer', jsonString);
+  }
+
+  //値を追加するときに用いる
+  void addFocusTimerList(FocusRest f) {
+    _focusTimerList.add(f);
+    notifyListeners();
+  }
+
+  //focusタイマーのi番目の要素を削除する
+  void updateFocusTimerList(int i) {
+    //タイマーを削除する処理
+    _focusTimerList.removeAt(i);
+    notifyListeners();
+  }
+
+  //i番目の要素の値を変更
+  void changeFocusTimerList(int i, FocusRest m) {
+    _focusTimerList[i] = m;
+    notifyListeners();
+    saveFocusTimer(_focusTimerList);
   }
 }

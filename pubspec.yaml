@@ -34,6 +34,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_local_notifications: ^19.4.2 #add
   provider: ^6.1.5+1
+  wakelock_plus: ^1.4.0 #add(画面のスリープに関するもの)
 
 dev_dependencies:
   flutter_test:
