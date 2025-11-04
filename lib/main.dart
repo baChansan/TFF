@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/make_normal_timer.dart';
+import 'package:focus_timer/make_watch.dart';
+import 'package:focus_timer/set_watch.dart';
 import 'package:focus_timer/watch.dart';
 import 'set_focus_timer.dart';
 import 'set_normal_timer.dart';
@@ -107,16 +109,39 @@ class _MyHomePageState extends State<MyHomePage> {
     return presets;
   }
 
+  Future<List<MakeWatch>> loadWatch() async {
+    final prefs = await SharedPreferences.getInstance();
+    //保存していた文字列を取得する
+    final String? jsonString = prefs.getString('watch');
+
+    // データがなければ空のリストを返す
+    if (jsonString == null) {
+      return [];
+    }
+
+    // 1. JSON文字列をjson.decode()でリストに戻す
+    final List<dynamic> jsonList = json.decode(jsonString);
+
+    // 2. リストの各要素を.fromJson()でTimerPresetオブジェクトに変換(fromJsonはFocusRestで定義済み)
+    final List<MakeWatch> presets = jsonList
+        .map((json) => MakeWatch.fromJson(json))
+        .toList();
+
+    return presets;
+  }
+
   //shared_preferencesによって保存していたデータをfocusTimerListに格納
   Future<void> _loadData() async {
     // await を使って非同期関数の結果を待つ
     List<FocusRest> loadedFocus = await loadFocusTimer();
     List<MakeNormalTimer> loadedNormal = await loadNormalTimer();
+    List<MakeWatch> loadedWatch = await loadWatch();
 
     // providerを用いて管理するためproviderで更新
     //readは値の取得などを行う(UIは更新しない)
     context.read<ChangeListState>().setNormalTimerList(loadedNormal);
     context.read<ChangeListState>().setFocusTimerList(loadedFocus);
+    context.read<ChangeListState>().setWatchList(loadedWatch);
   }
 
   @override
@@ -138,6 +163,7 @@ class _MyHomePageState extends State<MyHomePage> {
         .watch<ChangeListState>()
         .normalTimerList;
     final focusTimerListState = context.watch<ChangeListState>().focusTimerList;
+    final WatchListState = context.watch<ChangeListState>().watchList;
     //各モードの導入部分
     final List<Widget> TimerMode = <Widget>[
       //------------------------------------------------------0 NormalTimer------------------------------------------------------
@@ -177,7 +203,6 @@ class _MyHomePageState extends State<MyHomePage> {
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
-            //テストのリスト
             for (FocusRest s in focusTimerListState) s.TimerSet(context),
             ListTile(
               title: Center(
@@ -202,18 +227,28 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       //------------------------------------------------------2 watch------------------------------------------------------
-      //TODO:時計を横画面でいっぱいに表示する機能を追加する
       SizedBox(
         height: 500,
         child: ListView /*（スクロール可能な）リストの表示*/ (
           children: [
+            for (MakeWatch s in WatchListState) s.watchSet(context),
             ListTile(
-              title: Text("テスト", style: TextStyle(fontSize: 20)),
-              onTap: () {
-                Navigator.push(
+              title: Center(
+                child: Text("新たな時計を追加する", style: TextStyle(fontSize: 13)),
+              ),
+              onTap: () async {
+                Object? testNum = await Navigator.push(
                   context,
-                  MaterialPageRoute<void>(builder: (context) => Watch()),
+                  MaterialPageRoute<MakeWatch>(
+                    builder: (context) => SetWatch(),
+                  ),
                 );
+                if (testNum != null && testNum is MakeWatch) {
+                  context.read<ChangeListState>().addWatchList(testNum);
+                  context.read<ChangeListState>().saveWatch(
+                    context.read<ChangeListState>().watchList,
+                  ); //関数によって保存
+                }
               },
             ),
           ],

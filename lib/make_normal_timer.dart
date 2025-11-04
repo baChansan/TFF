@@ -61,10 +61,6 @@ class MakeNormalTimer {
                   if (normalTimerList[i].title == title) {
                     //providerを用いて状態を更新
                     context.read<ChangeListState>().deleteNormalTimerList(i);
-                    //SharedPreferencesに更新したリストをセーブする
-                    context.read<ChangeListState>().saveNormalTimer(
-                      context.read<ChangeListState>().normalTimerList,
-                    );
                     break;
                   }
                 }

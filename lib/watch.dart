@@ -2,9 +2,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
+import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために使用
 
 //通常のカウントダウンタイマーの構築
 class Watch extends StatefulWidget {
+  final String title;
+  final int alarm_hour;
+  final int alarm_minute;
+
+  const Watch({
+    super.key,
+    required this.title,
+    required this.alarm_hour,
+    required this.alarm_minute,
+  });
+
   @override
   State<Watch> createState() => _Watch();
 }
@@ -29,7 +41,33 @@ class _Watch extends State<Watch> {
   void startWatch() {
     watchTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       getTime();
+      int h = int.parse(hour);
+      int m = int.parse(minute);
+      int s = int.parse(second);
+      alarmStart(h, m, s);
     });
+  }
+
+  // TTSの初期設定 (言語など)
+  final FlutterTts readWatch = FlutterTts(); // TTSのインスタンス
+
+  // TTSの初期設定 (言語など)
+  Future<void> initReadWatch() async {
+    await readWatch.setLanguage("ja-JP"); // 日本語に設定
+    await readWatch.setSpeechRate(0.4); // 読み上げ速度 (0.0〜1.0)
+    await readWatch.setPitch(1.0); // 声の高さ (0.5〜2.0)
+  }
+
+  //時間になったときに音声を読み上げる
+  void alarmStart(int hour, int minute, int second) {
+    int s = 0; //秒まで
+
+    if (hour == widget.alarm_hour &&
+        minute == widget.alarm_minute &&
+        second == s) {
+      String readWord = "$hourじ,$minuteふんになりました";
+      readWatch.speak(readWord);
+    }
   }
 
   @override
@@ -40,6 +78,8 @@ class _Watch extends State<Watch> {
     startWatch();
     //画面の電源が勝手に落ちないようにする
     WakelockPlus.toggle(enable: true);
+    //読み上げ音声の初期設定
+    initReadWatch();
   }
 
   @override

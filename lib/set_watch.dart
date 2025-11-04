@@ -1,0 +1,187 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:focus_timer/make_watch.dart';
+
+//新たな時計を設定できるようにする
+class SetWatch extends StatefulWidget {
+  final String title;
+  final int alarm_hour;
+  final int alarm_minute;
+
+  const SetWatch({
+    super.key,
+    this.title = "",
+    this.alarm_hour = 0,
+    this.alarm_minute = 0,
+  });
+  const SetWatch.changeSet({
+    super.key,
+    required this.title,
+    required this.alarm_hour,
+    required this.alarm_minute,
+  });
+  @override
+  State<SetWatch> createState() => _SetWatch();
+}
+
+class _SetWatch extends State<SetWatch> {
+  late TextEditingController titleController;
+  late int alarm_hour;
+  late int alarm_minute;
+
+  //ピッカーを呼び出す関数
+  //focus
+  void watchShowTimerpicker(BuildContext context) {
+    //画面下から表示する
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 250,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //focus/分のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: alarm_hour,
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        alarm_hour = i;
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: List.generate(24, (i) => Text('$i 時')),
+                  ),
+                ),
+                //focus/秒のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: alarm_minute,
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        alarm_minute = i;
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: List.generate(60, (i) => Text('$i 分')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    titleController = TextEditingController(text: widget.title);
+    alarm_hour = widget.alarm_hour;
+    alarm_minute = widget.alarm_minute;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          "時計のセット",
+          style: TextStyle(
+            fontSize: 30,
+            color: const Color.fromARGB(255, 1, 134, 94),
+          ),
+        ),
+        backgroundColor: const Color.fromARGB(255, 203, 185, 252),
+        toolbarHeight: 70,
+      ),
+
+      body: Column(
+        children: [
+          //時計の名前を記入----------------------------------------------------
+          Row(
+            children: [
+              Text("      時計の名前"),
+              SizedBox(width: 30),
+              SizedBox(
+                width: 225,
+                //入力部分
+                child: TextField(
+                  controller: titleController,
+                  //hitTextは入力欄に何も書かれていないときに表示するテキスト
+                  decoration: InputDecoration(hintText: "タイマーの名前"),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 30),
+          //アラームの時刻の入力-------------------------------------------------------
+          Row(
+            children: [
+              SizedBox(width: 25),
+              Text("アラームの時刻"),
+              SizedBox(width: 25),
+              Text(
+                "${alarm_hour.toString().padLeft(2, '0')}:${alarm_minute.toString().padLeft(2, '0')}",
+                style: TextStyle(fontSize: 30),
+              ),
+              SizedBox(width: 25),
+              OutlinedButton(
+                onPressed: () {
+                  watchShowTimerpicker(context);
+                },
+                child: Text("変更する"),
+              ),
+              SizedBox(width: 15),
+            ],
+          ),
+          SizedBox(height: 30),
+          //--------------------------------------------------------------------
+          SizedBox(height: 200),
+          OutlinedButton(
+            onPressed: () {
+              if (titleController.text.trimLeft().isEmpty) {
+                //警告文の表示の処理
+                final snackBar = SnackBar(
+                  content: const Text("タイマーの名前を決めてください"),
+                  backgroundColor: const Color.fromARGB(255, 245, 46, 245),
+                );
+                //snackBarを定義したのちに以下を実行する
+                ScaffoldMessenger.of(context).showSnackBar(snackBar);
+              } else {
+                Navigator.pop(
+                  context,
+                  MakeWatch(
+                    title: titleController.text,
+                    alarm_hour: alarm_hour,
+                    alarm_minute: alarm_minute,
+                  ),
+                );
+              }
+            },
+            child: const Text('OK', style: TextStyle(fontSize: 20)),
+          ),
+        ],
+      ),
+    );
+  }
+}
