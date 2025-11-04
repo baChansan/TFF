@@ -7,15 +7,37 @@ import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために
 //通常のカウントダウンタイマーの構築
 class Watch extends StatefulWidget {
   final String title;
-  final int alarm_hour;
-  final int alarm_minute;
+  final bool alarm_check;
+  final int? alarm_hour;
+  final int? alarm_minute;
+  final bool snooze_check;
+  final int? snooze_minute;
 
   const Watch({
     super.key,
     required this.title,
-    required this.alarm_hour,
-    required this.alarm_minute,
-  });
+    required this.alarm_check,
+    this.alarm_hour,
+    this.alarm_minute,
+    required this.snooze_check,
+    this.snooze_minute,
+  }) : //assertは開発中に条件式について確認をしてバグを修正できるようにする。リリーズの時はすべて無視される
+       //assert(条件式, '条件がfalseだった場合に表示するメッセージ');
+       // ルール1: もしアラームがONなら、時と分は必須
+       assert(
+         !alarm_check || (alarm_hour != null && alarm_minute != null),
+         'alarm_checkがtrueの場合、alarm_hourとalarm_minuteは必須です。',
+       ),
+       // ルール2: もしスヌーズがONなら、スヌーズ分は必須
+       assert(
+         !snooze_check || (snooze_minute != null),
+         'snooze_checkがtrueの場合、snooze_minuteは必須です。',
+       ),
+       // ルール3 (推奨): スヌーズがONなら、アラームもONでなければならない
+       assert(
+         !snooze_check || alarm_check,
+         'スヌーズをONにするには、アラーム（alarm_check）もONにする必要があります。',
+       );
 
   @override
   State<Watch> createState() => _Watch();
@@ -26,6 +48,10 @@ class _Watch extends State<Watch> {
   String hour = "";
   String minute = "";
   String second = "";
+  //アラームの時刻とスヌーズの感覚の時間を取得
+  late int alarm_hour;
+  late int alarm_minute;
+  late int snooze_minute;
 
   //時刻を更新
   void getTime() {
@@ -38,13 +64,14 @@ class _Watch extends State<Watch> {
   }
 
   Timer? watchTimer;
+  bool alarmStartCheck = false; //その時間でアラームが作動したときにtrue
   void startWatch() {
     watchTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       getTime();
       int h = int.parse(hour);
       int m = int.parse(minute);
       int s = int.parse(second);
-      alarmStart(h, m, s);
+      if (widget.alarm_check) alarmStart(h, m, s);
     });
   }
 
@@ -58,15 +85,41 @@ class _Watch extends State<Watch> {
     await readWatch.setPitch(1.0); // 声の高さ (0.5〜2.0)
   }
 
+  //スヌーズでアラームの時間を進めるときに使う
+  void timeAdd(int minute) {
+    setState(() {
+      alarm_minute += minute;
+      if (alarm_minute >= 60) {
+        alarm_minute -= 60;
+        alarm_hour += 1;
+        if (alarm_hour == 24) alarm_hour = 0;
+      }
+    });
+  }
+
   //時間になったときに音声を読み上げる
   void alarmStart(int hour, int minute, int second) {
-    int s = 0; //秒まで
+    int readTime = 2; //読み上げの繰り返す回数
 
-    if (hour == widget.alarm_hour &&
-        minute == widget.alarm_minute &&
-        second == s) {
+    void alarmOn() async {
+      if (widget.snooze_check) timeAdd(snooze_minute);
+      //awaitが読み終わるまでしっかり待ってくれるようにする
+      await readWatch.awaitSpeakCompletion(true);
       String readWord = "$hourじ,$minuteふんになりました";
-      readWatch.speak(readWord);
+      for (int i = 0; i < readTime; i++) {
+        await readWatch.speak(readWord);
+      }
+      //元に戻す
+      await readWatch.awaitSpeakCompletion(false);
+    }
+
+    if (hour == alarm_hour && minute == alarm_minute) {
+      if (alarmStartCheck == false) {
+        alarmStartCheck = true;
+        alarmOn();
+      }
+    } else {
+      alarmStartCheck = false;
     }
   }
 
@@ -80,6 +133,13 @@ class _Watch extends State<Watch> {
     WakelockPlus.toggle(enable: true);
     //読み上げ音声の初期設定
     initReadWatch();
+    if (widget.alarm_check) {
+      alarm_hour = widget.alarm_hour!; //変数!でnullチェックを行う
+      alarm_minute = widget.alarm_minute!;
+      if (widget.snooze_check) {
+        snooze_minute = widget.snooze_minute!;
+      }
+    }
   }
 
   @override
@@ -114,9 +174,32 @@ class _Watch extends State<Watch> {
     return Scaffold(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: Center(
-        child: Text(
-          "$hour:$minute:$second",
-          style: TextStyle(fontSize: screenWidth / 4),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Text(
+              "$hour:$minute:$second",
+              style: TextStyle(fontSize: screenWidth / 4),
+            ),
+            if (widget.alarm_check)
+              // Alignを使って、Stack内での位置を調整
+              Align(
+                alignment: Alignment.bottomCenter, // Stackの中央下部に配置
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 30.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.alarm),
+                      Text(
+                        " $alarm_hour:${alarm_minute.toString().padLeft(2, '0')}",
+                        style: TextStyle(fontSize: 20),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

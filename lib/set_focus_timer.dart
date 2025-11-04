@@ -181,6 +181,7 @@ class _SetFocusTimer extends State<SetFocusTimer> {
 
   @override
   Widget build(BuildContext context) {
+    double blank_size = 40;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -194,105 +195,107 @@ class _SetFocusTimer extends State<SetFocusTimer> {
         toolbarHeight: 70,
       ),
 
-      body: Column(
-        //mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(height: 100),
-          //タイマーの名前を記入----------------------------------------------------
-          Row(
-            children: [
-              Text("      タイマーの名前"),
-              SizedBox(width: 30),
-              SizedBox(
-                width: 225,
-                //入力部分
-                child: TextField(
-                  controller: titleController,
-                  //hitTextは入力欄に何も書かれていないときに表示するテキスト
-                  decoration: InputDecoration(hintText: "タイマーの名前"),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 30),
-          //作業時間の入力-------------------------------------------------------
-          Row(
-            children: [
-              SizedBox(width: 25),
-              Text("focusタイマー"),
-              SizedBox(width: 25),
-              Text(
-                "${focusM.toString().padLeft(2, '0')}:${focusS.toString().padLeft(2, '0')}",
-                style: TextStyle(fontSize: 30),
-              ),
-              SizedBox(width: 25),
-              OutlinedButton(
-                onPressed: () {
-                  focusShowTimerpicker(context);
-                },
-                child: Text("変更する"),
-              ),
-              SizedBox(width: 15),
-            ],
-          ),
-          SizedBox(height: 30),
-          //休憩時間の入力-------------------------------------------------------
-          Row(
-            children: [
-              SizedBox(width: 25),
-              Text("restタイマー"),
-              SizedBox(width: 37),
-              Text(
-                "${restM.toString().padLeft(2, '0')}:${restS.toString().padLeft(2, '0')}",
-                style: TextStyle(fontSize: 30),
-              ),
-              SizedBox(width: 25),
-              OutlinedButton(
-                onPressed: () {
-                  restShowTimerpicker(context);
-                },
-                child: Text("変更する"),
-              ),
-              SizedBox(width: 15),
-            ],
-          ),
-          SizedBox(height: 30),
-          //--------------------------------------------------------------------
-          SizedBox(height: 200),
-          OutlinedButton(
-            onPressed: () {
-              if (titleController.text.trimLeft().isEmpty) {
-                //警告文の表示の処理
-                final snackBar = SnackBar(
-                  content: const Text("タイマーの名前を決めてください"),
-                  backgroundColor: const Color.fromARGB(255, 245, 46, 245),
-                );
-                //snackBarを定義したのちに以下を実行する
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-              } else if ((focusM == 0 && focusS == 0) ||
-                  (restM == 0 && restS == 0)) {
-                final snackBar = SnackBar(
-                  content: const Text("時間を設定してください"),
-                  backgroundColor: const Color.fromARGB(255, 245, 46, 245),
-                );
-                //snackBarを定義したのちに以下を実行する
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-              } else {
-                Navigator.pop(
-                  context,
-                  FocusRest(
-                    title: titleController.text,
-                    focusM: focusM,
-                    focusS: focusS,
-                    restM: restM,
-                    restS: restS,
+      body: SingleChildScrollView /*画面からウィジェットがはみ出したときに画面スクロールできるようにする*/ (
+        child: Column(
+          //mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(height: 100),
+            //タイマーの名前を記入----------------------------------------------------
+            Row(
+              children: [
+                Text("      タイマーの名前"),
+                SizedBox(width: 30),
+                SizedBox(
+                  width: 225,
+                  //入力部分
+                  child: TextField(
+                    controller: titleController,
+                    //hitTextは入力欄に何も書かれていないときに表示するテキスト
+                    decoration: InputDecoration(hintText: "タイマーの名前"),
                   ),
-                );
-              }
-            },
-            child: const Text('OK', style: TextStyle(fontSize: 20)),
-          ),
-        ],
+                ),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //作業時間の入力-------------------------------------------------------
+            Row(
+              children: [
+                SizedBox(width: 25),
+                Text("focusタイマー："),
+                SizedBox(width: 25),
+                Text(
+                  "${focusM.toString().padLeft(2, '0')}:${focusS.toString().padLeft(2, '0')}",
+                  style: TextStyle(fontSize: 30),
+                ),
+                SizedBox(width: 25),
+                OutlinedButton(
+                  onPressed: () {
+                    focusShowTimerpicker(context);
+                  },
+                  child: Text("変更する"),
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //休憩時間の入力-------------------------------------------------------
+            Row(
+              children: [
+                SizedBox(width: 25),
+                Text("restタイマー："),
+                SizedBox(width: 37),
+                Text(
+                  "${restM.toString().padLeft(2, '0')}:${restS.toString().padLeft(2, '0')}",
+                  style: TextStyle(fontSize: 30),
+                ),
+                SizedBox(width: 25),
+                OutlinedButton(
+                  onPressed: () {
+                    restShowTimerpicker(context);
+                  },
+                  child: Text("変更する"),
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //--------------------------------------------------------------------
+            SizedBox(height: 200),
+            OutlinedButton(
+              onPressed: () {
+                if (titleController.text.trimLeft().isEmpty) {
+                  //警告文の表示の処理
+                  final snackBar = SnackBar(
+                    content: const Text("タイマーの名前を決めてください"),
+                    backgroundColor: const Color.fromARGB(255, 245, 46, 245),
+                  );
+                  //snackBarを定義したのちに以下を実行する
+                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                } else if ((focusM == 0 && focusS == 0) ||
+                    (restM == 0 && restS == 0)) {
+                  final snackBar = SnackBar(
+                    content: const Text("時間を設定してください"),
+                    backgroundColor: const Color.fromARGB(255, 245, 46, 245),
+                  );
+                  //snackBarを定義したのちに以下を実行する
+                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                } else {
+                  Navigator.pop(
+                    context,
+                    FocusRest(
+                      title: titleController.text,
+                      focusM: focusM,
+                      focusS: focusS,
+                      restM: restM,
+                      restS: restS,
+                    ),
+                  );
+                }
+              },
+              child: const Text('OK', style: TextStyle(fontSize: 20)),
+            ),
+          ],
+        ),
       ),
     );
   }

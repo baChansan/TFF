@@ -157,7 +157,7 @@ class _SetNormalTimer extends State<SetNormalTimer> {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               SizedBox(width: 15),
-              Text("タイマーの名前"),
+              Text("タイマーの名前："),
               SizedBox(width: 30),
               SizedBox(
                 width: 225,

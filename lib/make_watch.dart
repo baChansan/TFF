@@ -6,28 +6,40 @@ import 'package:provider/provider.dart';
 
 class MakeWatch {
   final String title;
+  final bool alarm_check;
   final int alarm_hour;
   final int alarm_minute;
+  final bool snooze_check;
+  final int snooze_minute;
 
   MakeWatch({
     required this.title,
+    required this.alarm_check,
     required this.alarm_hour,
     required this.alarm_minute,
+    required this.snooze_check,
+    required this.snooze_minute,
   });
 
   // JSONに変換するためのメソッド
   Map<String, dynamic> toJson() => {
     'name': title,
+    'alarm_check': alarm_check,
     'alarm_hour': alarm_hour,
     'alarm_minute': alarm_minute,
+    'snooze_check': snooze_check,
+    'snooze_minute': snooze_minute,
   };
 
   // JSONからオブジェクトを生成するためのファクトリコンストラクタ
   factory MakeWatch.fromJson(Map<String, dynamic> json) {
     return MakeWatch(
       title: json['name'],
-      alarm_hour: json['alarm_hour'],
-      alarm_minute: json['alarm_minute'],
+      alarm_check: json['alarm_check'],
+      alarm_hour: json['alarm_hour'] as int? ?? 0,
+      alarm_minute: json['alarm_minute'] as int? ?? 0,
+      snooze_check: json['snooze_check'],
+      snooze_minute: json['snooze_minute'] as int? ?? 0,
     );
   }
 
@@ -83,7 +95,7 @@ class MakeWatch {
     );
   }
 
-  //設定したタイマーの時間などを確認、変更する
+  //設定した時計のアラームなどを確認、変更する
   void showCheckWatch(BuildContext context) {
     showDialog(
       context: context,
@@ -92,8 +104,35 @@ class MakeWatch {
         Object? newWatch; //設定変更後の値を保存
         return AlertDialog(
           title: Text("$titleの詳細"), //ダイアログのタイトル
-          content: Text(
-            "アラームの時間: ${alarm_hour.toString().padLeft(2, '0')}:${alarm_minute.toString().padLeft(2, '0')}",
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              //アラームを使用するかどうか
+              Row(
+                children: [
+                  Text("アラームを利用する: "),
+                  if (alarm_check) Text("ON") else Text("OFF"),
+                ],
+              ),
+              //アラームを利用するならその時刻
+              if (alarm_check)
+                Text(
+                  "アラームの時間: ${alarm_hour.toString().padLeft(2, '0')}:${alarm_minute.toString().padLeft(2, '0')}",
+                ),
+
+              //スヌーズを利用するかどうか
+              if (alarm_check)
+                Row(
+                  children: [
+                    Text("スヌーズを利用する: "),
+                    if (snooze_check) Text("ON") else Text("OFF"),
+                  ],
+                ),
+              //スヌーズを利用するならその時間
+              if (alarm_check && snooze_check)
+                Text("スヌーズの時間: ${snooze_minute.toString().padLeft(2, ' ')}分"),
+            ],
           ), //ダイアログの警告文
           actions: [
             //変更ボタン(設定の変更をできる)
@@ -106,8 +145,11 @@ class MakeWatch {
                   MaterialPageRoute<MakeWatch>(
                     builder: (context) => SetWatch.changeSet(
                       title: title,
+                      alarm_check: alarm_check,
                       alarm_hour: alarm_hour,
                       alarm_minute: alarm_minute,
+                      snooze_check: snooze_check,
+                      snooze_minute: snooze_minute,
                     ),
                   ),
                 );
@@ -151,8 +193,11 @@ class MakeWatch {
           MaterialPageRoute<void>(
             builder: (context) => Watch(
               title: title,
+              alarm_check: alarm_check,
               alarm_hour: alarm_hour,
               alarm_minute: alarm_minute,
+              snooze_check: snooze_check,
+              snooze_minute: snooze_minute,
             ),
           ),
         );

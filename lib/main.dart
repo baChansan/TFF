@@ -4,7 +4,6 @@ import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/make_normal_timer.dart';
 import 'package:focus_timer/make_watch.dart';
 import 'package:focus_timer/set_watch.dart';
-import 'package:focus_timer/watch.dart';
 import 'set_focus_timer.dart';
 import 'set_normal_timer.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
