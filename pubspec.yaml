@@ -36,6 +36,7 @@ dependencies:
   provider: ^6.1.5+1
   wakelock_plus: ^1.4.0 #add(画面のスリープに関するもの)
   flutter_tts: ^4.2.3 #add(読み上げ機能を用いるため)
+  audioplayers: ^6.0.0 #add(音声を再生するためのもの)
 
 dev_dependencies:
   flutter_test:
@@ -59,9 +60,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
-  #↓アプリのアイコンのために追加
+  #写真や音声などを追加
   assets:
-    - picture/app_icon.png
+    - assets\picture\app_icon.png
+    - assets\alarm\watchAlarm.mp3
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -98,4 +100,4 @@ flutter:
 flutter_launcher_icons:
   android: "launcher_icon" # または true
   ios: true
-  image_path: "picture/app_icon.png"
+  image_path: "assets/picture/app_icon.png"

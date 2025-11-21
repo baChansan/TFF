@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために使用
+import 'package:audioplayers/audioplayers.dart';
 
 //通常のカウントダウンタイマーの構築
 class Watch extends StatefulWidget {
@@ -103,9 +104,12 @@ class _Watch extends State<Watch> {
 
     void alarmOn() async {
       if (widget.snooze_check) timeAdd(snooze_minute);
-      //awaitが読み終わるまでしっかり待ってくれるようにする
+      String readWord = "$hourじ,$minute分になりました";
+      await AudioPlayer().play(AssetSource('alarm/watchAlarm.mp3'));
+      // 2.7秒間実行を一時停止（その間に音声を再生）する
+      await Future.delayed(const Duration(milliseconds: 2700));
+      //awaitが音声の読み終わるまでしっかり待ってくれるようにする
       await readWatch.awaitSpeakCompletion(true);
-      String readWord = "$hourじ,$minuteふんになりました";
       for (int i = 0; i < readTime; i++) {
         await readWatch.speak(readWord);
       }
