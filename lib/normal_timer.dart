@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
+import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
 
 //通常のカウントダウンタイマーの構築
 class NormalTimer extends StatefulWidget {
@@ -70,7 +71,27 @@ class _NormalTimer extends State<NormalTimer> {
   void dispose() {
     normalTimer?.cancel();
     WakelockPlus.toggle(enable: false);
+    //画面から離れるときに音を止める
+    alarmStop();
     super.dispose();
+  }
+
+  //アラームをならす
+  final AudioPlayer audio = AudioPlayer();
+  void alarmStart() async {
+    //音声を繰り返しなるようにする
+    await audio.setReleaseMode(ReleaseMode.loop);
+    await audio.play(AssetSource('alarm/alarm1.mp3'));
+    //1分なり続けたら勝手に止めるようにする
+    Future.delayed(const Duration(minutes: 1), () async {
+      alarmStop();
+    });
+  }
+
+  //何らかの操作でアラームを止めるときに使用（関数化することでリピート機能をオフにする操作を使えるようにする）
+  void alarmStop() async {
+    await audio.stop();
+    await audio.setReleaseMode(ReleaseMode.stop);
   }
 
   void showFinish() async {
@@ -115,11 +136,14 @@ class _NormalTimer extends State<NormalTimer> {
           hourTime = timerCounter ~/ 3600;
           minuteTime = timerCounter % 3600 ~/ 60 /*~/は商を求める演算子*/;
           secondTime = timerCounter % 60;
-          if (timerCounter <= 0) /*残り時間が０になったらタイマーを止める*/ {
+          if (timerCounter <= 0) /*残り時間が０になったらタイマーを止め,音や通知を鳴らす*/ {
             setState(() => timerRunning = false);
             normalTimer?.cancel();
             timerIcon = Icons.check_circle;
+            //通知する
             showFinish();
+            //アラームを鳴らす
+            alarmStart();
           }
         });
       });
@@ -137,6 +161,8 @@ class _NormalTimer extends State<NormalTimer> {
       secondTime = timerCounter % 60;
       timerIcon = Icons.play_circle_fill;
     });
+    //アラームをリセットするときに音が鳴っていたら止める
+    alarmStop();
   }
 
   @override
@@ -173,7 +199,11 @@ class _NormalTimer extends State<NormalTimer> {
                 Spacer(flex: 3), //flexの値が多いとSpacerでの空白になる割合が増える
                 IconButton(
                   onPressed: () {
-                    if (timerCounter > 0) startTimer(); //タイマー関数を起動
+                    if (timerCounter > 0) {
+                      startTimer(); //タイマー関数を起動
+                    } else {
+                      alarmStop(); //タイマーが0になっているとき、音が鳴るのでそれをタップで止める
+                    }
                   },
                   icon: Icon(timerIcon, size: 150),
                 ),

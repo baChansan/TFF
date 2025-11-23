@@ -63,7 +63,11 @@ flutter:
   #写真や音声などを追加
   assets:
     - assets\picture\app_icon.png
+    #アラーム音
     - assets\alarm\watchAlarm.mp3
+    - assets\alarm\focusalarm1.mp3
+    - assets\alarm\restalarm1.mp3
+    - assets\alarm\alarm1.mp3
 
   # To add assets to your application, add an assets section, like this:
   # assets:

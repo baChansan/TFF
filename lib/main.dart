@@ -146,7 +146,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() /*起動時に行う操作*/ {
     super.initState();
-    //通知の許可の確認を行う（許可していなかった荒）
+    //通知の許可の確認を行う（許可していなかった場合）
     flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin

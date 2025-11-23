@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために使用
-import 'package:audioplayers/audioplayers.dart';
+import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
 
 //通常のカウントダウンタイマーの構築
 class Watch extends StatefulWidget {

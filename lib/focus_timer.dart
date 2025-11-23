@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
+import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
 
 //JSON->データをテキスト形式で表現する方法
 
@@ -81,7 +82,36 @@ class _FocusTimer extends State<FocusTimer> {
     focusTimer?.cancel();
     restTimer?.cancel();
     WakelockPlus.toggle(enable: false);
+    alarmStop();
     super.dispose();
+  }
+
+  //アラームをならす
+  final AudioPlayer audio = AudioPlayer();
+  void focusAlarmStart() async {
+    //音声を繰り返しなるようにする
+    await audio.setReleaseMode(ReleaseMode.loop);
+    await audio.play(AssetSource('alarm/focusalarm1.mp3'));
+    //1分なり続けたら勝手に止めるようにする
+    Future.delayed(const Duration(minutes: 1), () async {
+      alarmStop();
+    });
+  }
+
+  void restAlarmStart() async {
+    //音声を繰り返しなるようにする
+    await audio.setReleaseMode(ReleaseMode.loop);
+    await audio.play(AssetSource('alarm/restalarm1.mp3'));
+    //1分なり続けたら勝手に止めるようにする
+    Future.delayed(const Duration(minutes: 1), () async {
+      alarmStop();
+    });
+  }
+
+  //何らかの操作でアラームを止めるときに使用（関数化することでリピート機能をオフにする操作を使えるようにする）
+  void alarmStop() async {
+    await audio.stop();
+    await audio.setReleaseMode(ReleaseMode.stop);
   }
 
   //通知を表示するための設定
@@ -130,16 +160,20 @@ class _FocusTimer extends State<FocusTimer> {
           secondTime = timerCounter % 60;
           //残り時間が０になった時の処理（タイマーの切り替え）
           if (timerCounter < 0) {
-            //focusタイマー終了後の処理
             //通知の表示
             showFinish();
+            //focusタイマー終了後の処理
             if (focusOrRest == 1) {
+              alarmStop(); //もし間隔が短すぎて音が鳴っていたら止める
+              focusAlarmStart();
               timerCounter = widget.restM * 60 + widget.restS;
               timerName = "Rest Time...";
               timerNameColor = Colors.blue;
             }
             //restタイマー終了後の処理
             else if (focusOrRest == -1) {
+              alarmStop(); //もし間隔が短すぎて音が鳴っていたら止める
+              restAlarmStart();
               timerCounter = widget.focusM * 60 + widget.focusS;
               timerName = "Focus Time!!!";
               timerNameColor = const Color.fromARGB(255, 241, 97, 0);
