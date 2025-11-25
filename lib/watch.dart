@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
+import 'package:focus_timer/alarm_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために使用
 import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
@@ -11,6 +12,7 @@ class Watch extends StatefulWidget {
   final bool alarm_check;
   final int? alarm_hour;
   final int? alarm_minute;
+  final AlarmList? alarm;
   final bool snooze_check;
   final int? snooze_minute;
 
@@ -20,13 +22,15 @@ class Watch extends StatefulWidget {
     required this.alarm_check,
     this.alarm_hour,
     this.alarm_minute,
+    this.alarm,
     required this.snooze_check,
     this.snooze_minute,
   }) : //assertは開発中に条件式について確認をしてバグを修正できるようにする。リリーズの時はすべて無視される
        //assert(条件式, '条件がfalseだった場合に表示するメッセージ');
        // ルール1: もしアラームがONなら、時と分は必須
        assert(
-         !alarm_check || (alarm_hour != null && alarm_minute != null),
+         !alarm_check ||
+             (alarm_hour != null && alarm_minute != null && alarm != null),
          'alarm_checkがtrueの場合、alarm_hourとalarm_minuteは必須です。',
        ),
        // ルール2: もしスヌーズがONなら、スヌーズ分は必須
@@ -52,6 +56,7 @@ class _Watch extends State<Watch> {
   //アラームの時刻とスヌーズの感覚の時間を取得
   late int alarm_hour;
   late int alarm_minute;
+  late AlarmList alarm;
   late int snooze_minute;
 
   //時刻を更新
@@ -105,7 +110,7 @@ class _Watch extends State<Watch> {
     void alarmOn() async {
       if (widget.snooze_check) timeAdd(snooze_minute);
       String readWord = "$hourじ,$minute分になりました";
-      await AudioPlayer().play(AssetSource('alarm/watchAlarm.mp3'));
+      await AudioPlayer().play(AssetSource(alarm.path));
       // 2.7秒間実行を一時停止（その間に音声を再生）する
       await Future.delayed(const Duration(milliseconds: 2700));
       //awaitが音声の読み終わるまでしっかり待ってくれるようにする
@@ -140,6 +145,7 @@ class _Watch extends State<Watch> {
     if (widget.alarm_check) {
       alarm_hour = widget.alarm_hour!; //変数!でnullチェックを行う
       alarm_minute = widget.alarm_minute!;
+      alarm = widget.alarm!;
       if (widget.snooze_check) {
         snooze_minute = widget.snooze_minute!;
       }

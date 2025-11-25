@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:focus_timer/alarm_list.dart';
 import 'package:focus_timer/focus_rest.dart';
 //タイマーを設定できるようにする
 
@@ -9,6 +10,9 @@ class SetFocusTimer extends StatefulWidget {
   final int fS;
   final int rM;
   final int rS;
+  final bool notification;
+  final AlarmList focusalarm;
+  final AlarmList restalarm;
   const SetFocusTimer({
     super.key,
     this.t = "",
@@ -16,6 +20,15 @@ class SetFocusTimer extends StatefulWidget {
     this.fS = 0,
     this.rM = 0,
     this.rS = 0,
+    this.notification = false,
+    this.focusalarm = const AlarmList(
+      name: "おちつき",
+      path: "alarm/focusalarm1.mp3",
+    ),
+    this.restalarm = const AlarmList(
+      name: "はじまる",
+      path: "alarm/restalarm1.mp3",
+    ),
   });
   const SetFocusTimer.changeSet({
     super.key,
@@ -24,6 +37,9 @@ class SetFocusTimer extends StatefulWidget {
     required this.fS,
     required this.rM,
     required this.rS,
+    required this.notification,
+    required this.focusalarm,
+    required this.restalarm,
   });
   @override
   State<SetFocusTimer> createState() => _SetFocusTimer();
@@ -36,6 +52,9 @@ class _SetFocusTimer extends State<SetFocusTimer> {
   late int focusS;
   late int restM;
   late int restS;
+  late bool notification;
+  late AlarmList focusalarm;
+  late AlarmList restalarm;
 
   @override
   void initState() {
@@ -45,6 +64,9 @@ class _SetFocusTimer extends State<SetFocusTimer> {
     focusS = widget.fS;
     restM = widget.rM;
     restS = widget.rS;
+    notification = widget.notification;
+    focusalarm = widget.focusalarm;
+    restalarm = widget.restalarm;
   }
 
   @override
@@ -117,6 +139,46 @@ class _SetFocusTimer extends State<SetFocusTimer> {
     );
   }
 
+  void showFocusAlarmpicker(BuildContext context) {
+    //画面下から表示する
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 250,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //アラーム音の種類のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: getIdx(focusalarm.name),
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        focusalarm = alarmlist[i];
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: alarmlist.map((a) => Text(a.name)).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   //rest
   void restShowTimerpicker(BuildContext context) {
     //画面下から表示する
@@ -169,6 +231,46 @@ class _SetFocusTimer extends State<SetFocusTimer> {
                     },
                     //childrenはピッカーで表示するアイテムのリスト
                     children: List.generate(60, (i) => Text('$i 秒')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void showRestAlarmpicker(BuildContext context) {
+    //画面下から表示する
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 250,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //アラーム音の種類のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: getIdx(restalarm.name),
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        restalarm = alarmlist[i];
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: alarmlist.map((a) => Text(a.name)).toList(),
                   ),
                 ),
               ],
@@ -259,8 +361,63 @@ class _SetFocusTimer extends State<SetFocusTimer> {
               ],
             ),
             SizedBox(height: blank_size),
+            //通知をするかどうか------------------------------------------------
+            Row(
+              children: [
+                SizedBox(width: 25),
+                Text("通知を表示する"),
+                SizedBox(width: 40),
+                Switch(
+                  value: notification,
+                  onChanged: (bool newValue) {
+                    setState(() {
+                      notification = newValue;
+                      if (newValue == false) {
+                        notification = false;
+                      }
+                    });
+                  },
+                ),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //focustimerのアラーム音------------------------------------------------
+            Row(children: [SizedBox(width: 25), Text("focus timerのアラームの種類：")]),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                SizedBox(width: 25),
+                Text(focusalarm.name, style: TextStyle(fontSize: 20)),
+                SizedBox(width: 10),
+                OutlinedButton(
+                  onPressed: () {
+                    showFocusAlarmpicker(context);
+                  },
+                  child: Text("変更する"),
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //resttimerのアラーム音
+            Row(children: [SizedBox(width: 25), Text("rest timerのアラームの種類：")]),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                SizedBox(width: 25),
+                Text(restalarm.name, style: TextStyle(fontSize: 20)),
+                SizedBox(width: 10),
+                OutlinedButton(
+                  onPressed: () {
+                    showRestAlarmpicker(context);
+                  },
+                  child: Text("変更する"),
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
             //--------------------------------------------------------------------
-            SizedBox(height: 200),
             OutlinedButton(
               onPressed: () {
                 if (titleController.text.trimLeft().isEmpty) {
@@ -288,6 +445,9 @@ class _SetFocusTimer extends State<SetFocusTimer> {
                       focusS: focusS,
                       restM: restM,
                       restS: restS,
+                      notification: notification,
+                      focusalarm: focusalarm,
+                      restalarm: restalarm,
                     ),
                   );
                 }

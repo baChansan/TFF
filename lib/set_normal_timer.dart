@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'make_normal_timer.dart';
+import 'alarm_list.dart';
 //タイマーを設定できるようにする
 
 class SetNormalTimer extends StatefulWidget {
@@ -8,12 +9,16 @@ class SetNormalTimer extends StatefulWidget {
   final int h;
   final int m;
   final int s;
+  final bool notification; //通知をオンにするかどうか
+  final AlarmList alarm; //アラーム音
   const SetNormalTimer({
     super.key,
     this.t = "",
     this.h = 0,
     this.m = 0,
     this.s = 0,
+    this.notification = false,
+    this.alarm = const AlarmList(name: "とびたち", path: "alarm/alarm1.mp3"),
   });
   const SetNormalTimer.chengeSet({
     super.key,
@@ -21,6 +26,8 @@ class SetNormalTimer extends StatefulWidget {
     required this.h,
     required this.m,
     required this.s,
+    required this.notification,
+    required this.alarm,
   });
 
   @override
@@ -34,6 +41,8 @@ class _SetNormalTimer extends State<SetNormalTimer> {
   late int hour;
   late int minute;
   late int second;
+  late bool notification;
+  late AlarmList alarm;
 
   @override
   void initState() {
@@ -41,6 +50,8 @@ class _SetNormalTimer extends State<SetNormalTimer> {
     hour = widget.h;
     minute = widget.m;
     second = widget.s;
+    notification = widget.notification;
+    alarm = widget.alarm;
     titleController = TextEditingController(text: widget.t);
   }
 
@@ -133,8 +144,49 @@ class _SetNormalTimer extends State<SetNormalTimer> {
     );
   }
 
+  void showAlarmpicker(BuildContext context) {
+    //画面下から表示する
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 250,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //アラーム音の種類のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: getIdx(alarm.name),
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        alarm = alarmlist[i];
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: alarmlist.map((a) => Text(a.name)).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    double blank_size = 70;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -151,7 +203,7 @@ class _SetNormalTimer extends State<SetNormalTimer> {
       body: Column(
         //mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(height: 100),
+          SizedBox(height: blank_size),
           //タイマーの名前を記入----------------------------------------------------
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -171,7 +223,7 @@ class _SetNormalTimer extends State<SetNormalTimer> {
               SizedBox(width: 15),
             ],
           ),
-          SizedBox(height: 100),
+          SizedBox(height: blank_size),
           //タイマーの時間の入力-------------------------------------------------------
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -193,8 +245,46 @@ class _SetNormalTimer extends State<SetNormalTimer> {
               SizedBox(width: 15),
             ],
           ),
-
-          SizedBox(height: 270),
+          SizedBox(height: blank_size),
+          //通知の確認------------------------------------------------------------------
+          Row(
+            children: [
+              SizedBox(width: 25),
+              Text("通知を表示する"),
+              SizedBox(width: 40),
+              Switch(
+                value: notification,
+                onChanged: (bool newValue) {
+                  setState(() {
+                    notification = newValue;
+                    if (newValue == false) {
+                      notification = false;
+                    }
+                  });
+                },
+              ),
+            ],
+          ),
+          SizedBox(height: blank_size),
+          //アラームの種類------------------------------------------------------------------
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              SizedBox(width: 25),
+              Text("アラームの種類："),
+              SizedBox(width: 15),
+              Text(alarm.name, style: TextStyle(fontSize: 20)),
+              SizedBox(width: 25),
+              OutlinedButton(
+                onPressed: () {
+                  showAlarmpicker(context);
+                },
+                child: Text("変更する"),
+              ),
+              SizedBox(width: 15),
+            ],
+          ),
+          SizedBox(height: blank_size),
           OutlinedButton(
             onPressed: () {
               if (titleController.text.trimLeft().isEmpty) {
@@ -224,6 +314,8 @@ class _SetNormalTimer extends State<SetNormalTimer> {
                     focusH: hour,
                     focusM: minute,
                     focusS: second,
+                    notification: notification,
+                    alarm: alarm,
                   ),
                 );
               }

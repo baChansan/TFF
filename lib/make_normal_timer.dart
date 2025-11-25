@@ -3,6 +3,7 @@ import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/normal_timer.dart';
 import 'package:focus_timer/set_normal_timer.dart';
 import 'package:provider/provider.dart'; //状態管理パッケージ
+import 'alarm_list.dart';
 
 //タイマーの名前、時間を受け取ってそれを用いて画面遷移を行う
 class MakeNormalTimer {
@@ -10,12 +11,16 @@ class MakeNormalTimer {
   final int focusH;
   final int focusM;
   final int focusS;
+  final bool notification; //通知をオンにするかどうか
+  final AlarmList alarm; //アラーム音
 
   MakeNormalTimer({
     required this.title,
     required this.focusH,
     required this.focusM,
     required this.focusS,
+    required this.notification,
+    required this.alarm,
   });
 
   // JSONに変換するためのメソッド
@@ -24,6 +29,8 @@ class MakeNormalTimer {
     'focusH': focusH,
     'focusM': focusM,
     'focusS': focusS,
+    'notification': notification,
+    'alarm': alarm,
   };
 
   // JSONからオブジェクトを生成するためのファクトリコンストラクタ
@@ -33,6 +40,11 @@ class MakeNormalTimer {
       focusH: json['focusH'],
       focusM: json['focusM'],
       focusS: json['focusS'],
+      notification:
+          json['notification'] as bool? ?? false, //引数が増えたことによる過去のデータの食い違いを防ぐ
+      alarm:
+          AlarmList.fromJson(json['alarm']) as AlarmList? ??
+          AlarmList(name: "とびたち", path: "alarm/alarm1.mp3"),
     );
   }
   //ダイアログを表示する関数
@@ -99,13 +111,26 @@ class MakeNormalTimer {
         Object? newTimer; //設定変更後の値を保存
         return AlertDialog(
           title: Text("$titleの詳細"), //ダイアログのタイトル
-          content: Text(
-            "設定されている時間: ${focusH.toString().padLeft(2, '0')}:${focusM.toString().padLeft(2, '0')}:${focusS.toString().padLeft(2, '0')}",
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "設定されている時間: ${focusH.toString().padLeft(2, '0')}:${focusM.toString().padLeft(2, '0')}:${focusS.toString().padLeft(2, '0')}",
+              ),
+              Row(
+                children: [
+                  Text("通知を利用する: "),
+                  if (notification) Text("ON") else Text("OFF"),
+                ],
+              ),
+              Row(children: [Text("アラーム音: "), Text(alarm.name)]),
+            ],
           ), //ダイアログの警告文
           actions: [
             //変更ボタン(設定の変更をできる)
             TextButton(
-              child: Text("変更する"),
+              child: Column(children: [Text("変更する")]),
               onPressed: () async {
                 Navigator.of(dialogContext).pop(); //ダイアログを閉じる
                 newTimer = await Navigator.push(
@@ -116,6 +141,8 @@ class MakeNormalTimer {
                       h: focusH,
                       m: focusM,
                       s: focusS,
+                      notification: notification,
+                      alarm: alarm,
                     ),
                   ),
                 );
@@ -166,6 +193,8 @@ class MakeNormalTimer {
               focusH: focusH,
               focusM: focusM,
               focusS: focusS,
+              notification: notification,
+              alarm: alarm,
             ),
           ),
         );

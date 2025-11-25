@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:focus_timer/alarm_list.dart';
 import 'package:focus_timer/make_watch.dart';
 
 //新たな時計を設定できるようにする
@@ -8,6 +9,7 @@ class SetWatch extends StatefulWidget {
   final bool alarm_check;
   final int alarm_hour;
   final int alarm_minute;
+  final AlarmList alarm;
   final bool snooze_check;
   final int snooze_minute;
 
@@ -17,6 +19,7 @@ class SetWatch extends StatefulWidget {
     this.alarm_check = false,
     this.alarm_hour = 0,
     this.alarm_minute = 0,
+    this.alarm = const AlarmList(name: "おしらせ", path: "alarm/watchAlarm.mp3"),
     this.snooze_check = false,
     this.snooze_minute = 1,
   });
@@ -26,6 +29,7 @@ class SetWatch extends StatefulWidget {
     required this.alarm_check,
     required this.alarm_hour,
     required this.alarm_minute,
+    required this.alarm,
     required this.snooze_check,
     required this.snooze_minute,
   });
@@ -38,6 +42,7 @@ class _SetWatch extends State<SetWatch> {
   late bool alarm_check;
   late int alarm_hour;
   late int alarm_minute;
+  late AlarmList alarm;
   late bool snooze_check;
   late int snooze_minute;
 
@@ -104,6 +109,47 @@ class _SetWatch extends State<SetWatch> {
     );
   }
 
+  //アラーム音のピッカー
+  void showAlarmpicker(BuildContext context) {
+    //画面下から表示する
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          height: 250,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //アラーム音の種類のピッカー
+                SizedBox(
+                  width: 100,
+                  //ピッカーの定義
+                  child: CupertinoPicker(
+                    //アイテムの高さ
+                    itemExtent: 40,
+                    //ピッカーを表示したときに最初に指定される値を決める
+                    scrollController: FixedExtentScrollController(
+                      initialItem: getIdx(alarm.name),
+                    ),
+                    //選ばれたときに行う操作(iは選ばれたときに持っている値)
+                    onSelectedItemChanged: (i) {
+                      setState(() {
+                        alarm = alarmlist[i];
+                      });
+                    },
+                    //childrenはピッカーで表示するアイテムのリスト
+                    children: alarmlist.map((a) => Text(a.name)).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   //スヌーズのピッカー
   void snoozeShowTimerpicker(BuildContext context) {
     //画面下から表示する
@@ -151,6 +197,7 @@ class _SetWatch extends State<SetWatch> {
     alarm_check = widget.alarm_check;
     alarm_hour = widget.alarm_hour;
     alarm_minute = widget.alarm_minute;
+    alarm = widget.alarm;
     snooze_check = widget.snooze_check;
     snooze_minute = widget.snooze_minute;
   }
@@ -235,6 +282,26 @@ class _SetWatch extends State<SetWatch> {
                 ],
               ),
             SizedBox(height: blank_size),
+            //アラーム音の種類の変更--------------------------------------------------
+            if (alarm_check)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  SizedBox(width: 25),
+                  Text("アラームの種類："),
+                  SizedBox(width: 15),
+                  Text(alarm.name, style: TextStyle(fontSize: 20)),
+                  SizedBox(width: 25),
+                  OutlinedButton(
+                    onPressed: () {
+                      showAlarmpicker(context);
+                    },
+                    child: Text("変更する"),
+                  ),
+                  SizedBox(width: 15),
+                ],
+              ),
+            SizedBox(height: blank_size),
             //スヌーズの使用の確認--------------------------------------------------
             if (alarm_check)
               Row(
@@ -295,6 +362,7 @@ class _SetWatch extends State<SetWatch> {
                       alarm_check: alarm_check,
                       alarm_hour: alarm_hour,
                       alarm_minute: alarm_minute,
+                      alarm: alarm,
                       snooze_check: snooze_check,
                       snooze_minute: snooze_minute,
                     ),

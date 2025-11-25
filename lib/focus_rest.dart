@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:focus_timer/alarm_list.dart';
 import 'package:focus_timer/set_focus_timer.dart';
 import 'focus_timer.dart';
 import 'package:focus_timer/change_list_state.dart';
@@ -11,12 +12,18 @@ class FocusRest {
   final int focusS;
   final int restM;
   final int restS;
+  final bool notification;
+  final AlarmList focusalarm;
+  final AlarmList restalarm;
   const FocusRest({
     required this.title,
     required this.focusM,
     required this.focusS,
     required this.restM,
     required this.restS,
+    required this.notification,
+    required this.focusalarm,
+    required this.restalarm,
   });
 
   // JSONに変換するためのメソッド
@@ -26,6 +33,9 @@ class FocusRest {
     'focusS': focusS,
     'restM': restM,
     'restS': restS,
+    'notification': notification,
+    'focusalarm': focusalarm,
+    'restalarm': restalarm,
   };
   // JSONからオブジェクトを生成するためのファクトリコンストラクタ
   factory FocusRest.fromJson(Map<String, dynamic> json) {
@@ -35,6 +45,14 @@ class FocusRest {
       focusS: json['focusS'],
       restM: json['restM'],
       restS: json['restS'],
+      notification:
+          json['notification'] as bool? ?? false, //引数が増えたことによる過去のデータの食い違いを防ぐ
+      focusalarm:
+          AlarmList.fromJson(json['focusalarm']) as AlarmList? ??
+          AlarmList(name: "おちつき", path: "alarm/focusalarm1.mp3"),
+      restalarm:
+          AlarmList.fromJson(json['restalarm']) as AlarmList? ??
+          AlarmList(name: "はじまる", path: "alarm/restalarm1.mp3"),
     );
   }
 
@@ -112,8 +130,26 @@ class FocusRest {
         return AlertDialog(
           title: Text("$titleの詳細"), //ダイアログのタイトル
           //ダイアログの警告文 TODO:表示のしかたをもう少しいい感じにしたい
-          content: Text(
-            "設定されている時間\nfocus time: $focusTimeString\nrest time: $restTimeString",
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "設定されている時間\nfocus time: $focusTimeString\nrest time: $restTimeString",
+              ),
+              Row(
+                children: [
+                  Text("通知を利用する: "),
+                  if (notification) Text("ON") else Text("OFF"),
+                ],
+              ),
+              Row(
+                children: [Text("focus timerのアラーム音: "), Text(focusalarm.name)],
+              ),
+              Row(
+                children: [Text("rest  timerのアラーム音: "), Text(restalarm.name)],
+              ),
+            ],
           ),
           actions: [
             //変更ボタン(設定の変更をできる)
@@ -130,6 +166,9 @@ class FocusRest {
                       fS: focusS,
                       rM: restM,
                       rS: restS,
+                      notification: notification,
+                      focusalarm: focusalarm,
+                      restalarm: restalarm,
                     ),
                   ),
                 );
@@ -181,6 +220,9 @@ class FocusRest {
               focusS: focusS,
               restM: restM,
               restS: restS,
+              notification: notification,
+              focusalarm: focusalarm,
+              restalarm: restalarm,
             ),
           ),
         );

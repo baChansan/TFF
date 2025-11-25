@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
+import 'package:focus_timer/alarm_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
 
@@ -10,12 +11,16 @@ class NormalTimer extends StatefulWidget {
   final int focusH;
   final int focusM /*widgetは不変でないといけないためfinalをつけなきゃいけない*/;
   final int focusS;
+  final bool notification;
+  final AlarmList alarm;
   const NormalTimer({
     super.key,
     required this.title,
     required this.focusH,
     required this.focusM,
     required this.focusS,
+    required this.notification,
+    required this.alarm,
   });
 
   @override
@@ -81,7 +86,7 @@ class _NormalTimer extends State<NormalTimer> {
   void alarmStart() async {
     //音声を繰り返しなるようにする
     await audio.setReleaseMode(ReleaseMode.loop);
-    await audio.play(AssetSource('alarm/alarm1.mp3'));
+    await audio.play(AssetSource(widget.alarm.path));
     //1分なり続けたら勝手に止めるようにする
     Future.delayed(const Duration(minutes: 1), () async {
       alarmStop();
@@ -141,7 +146,10 @@ class _NormalTimer extends State<NormalTimer> {
             normalTimer?.cancel();
             timerIcon = Icons.check_circle;
             //通知する
-            showFinish();
+            if (widget.notification) {
+              showFinish();
+            }
+
             //アラームを鳴らす
             alarmStart();
           }

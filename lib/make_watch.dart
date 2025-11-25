@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:focus_timer/alarm_list.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/set_watch.dart';
 import 'package:focus_timer/watch.dart';
@@ -9,6 +10,7 @@ class MakeWatch {
   final bool alarm_check;
   final int alarm_hour;
   final int alarm_minute;
+  final AlarmList alarm;
   final bool snooze_check;
   final int snooze_minute;
 
@@ -17,6 +19,7 @@ class MakeWatch {
     required this.alarm_check,
     required this.alarm_hour,
     required this.alarm_minute,
+    required this.alarm,
     required this.snooze_check,
     required this.snooze_minute,
   });
@@ -27,6 +30,7 @@ class MakeWatch {
     'alarm_check': alarm_check,
     'alarm_hour': alarm_hour,
     'alarm_minute': alarm_minute,
+    'alarm': alarm,
     'snooze_check': snooze_check,
     'snooze_minute': snooze_minute,
   };
@@ -38,7 +42,12 @@ class MakeWatch {
       alarm_check: json['alarm_check'],
       alarm_hour: json['alarm_hour'] as int? ?? 0,
       alarm_minute: json['alarm_minute'] as int? ?? 0,
-      snooze_check: json['snooze_check'],
+      alarm:
+          json['alarm'] !=
+              null //先に塗るじゃないかをチェックしnullじゃないなら左側を実行
+          ? AlarmList.fromJson(json['alarm'])
+          : const AlarmList(name: "おしらせ", path: "alarm/watchAlarm.mp3"),
+      snooze_check: json['snooze_check'] as bool,
       snooze_minute: json['snooze_minute'] as int? ?? 0,
     );
   }
@@ -115,11 +124,13 @@ class MakeWatch {
                   if (alarm_check) Text("ON") else Text("OFF"),
                 ],
               ),
-              //アラームを利用するならその時刻
+              //アラームを利用するならその時刻とアラーム音の種類
               if (alarm_check)
                 Text(
                   "アラームの時間: ${alarm_hour.toString().padLeft(2, '0')}:${alarm_minute.toString().padLeft(2, '0')}",
                 ),
+              if (alarm_check)
+                Row(children: [Text("アラーム音: "), Text(alarm.name)]),
 
               //スヌーズを利用するかどうか
               if (alarm_check)
@@ -148,6 +159,7 @@ class MakeWatch {
                       alarm_check: alarm_check,
                       alarm_hour: alarm_hour,
                       alarm_minute: alarm_minute,
+                      alarm: alarm,
                       snooze_check: snooze_check,
                       snooze_minute: snooze_minute,
                     ),
@@ -196,6 +208,7 @@ class MakeWatch {
               alarm_check: alarm_check,
               alarm_hour: alarm_hour,
               alarm_minute: alarm_minute,
+              alarm: alarm,
               snooze_check: snooze_check,
               snooze_minute: snooze_minute,
             ),

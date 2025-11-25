@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
+import 'package:focus_timer/alarm_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
 
@@ -14,6 +15,9 @@ class FocusTimer extends StatefulWidget {
   final int focusS;
   final int restM;
   final int restS; //Mは分、Sは秒
+  final bool notification;
+  final AlarmList focusalarm;
+  final AlarmList restalarm;
   const FocusTimer({
     super.key,
     required this.title,
@@ -21,6 +25,9 @@ class FocusTimer extends StatefulWidget {
     required this.focusS,
     required this.restM,
     required this.restS,
+    required this.notification,
+    required this.focusalarm,
+    required this.restalarm,
   });
 
   @override
@@ -91,7 +98,7 @@ class _FocusTimer extends State<FocusTimer> {
   void focusAlarmStart() async {
     //音声を繰り返しなるようにする
     await audio.setReleaseMode(ReleaseMode.loop);
-    await audio.play(AssetSource('alarm/focusalarm1.mp3'));
+    await audio.play(AssetSource(widget.focusalarm.path));
     //1分なり続けたら勝手に止めるようにする
     Future.delayed(const Duration(minutes: 1), () async {
       alarmStop();
@@ -101,7 +108,7 @@ class _FocusTimer extends State<FocusTimer> {
   void restAlarmStart() async {
     //音声を繰り返しなるようにする
     await audio.setReleaseMode(ReleaseMode.loop);
-    await audio.play(AssetSource('alarm/restalarm1.mp3'));
+    await audio.play(AssetSource(widget.restalarm.path));
     //1分なり続けたら勝手に止めるようにする
     Future.delayed(const Duration(minutes: 1), () async {
       alarmStop();
@@ -161,7 +168,7 @@ class _FocusTimer extends State<FocusTimer> {
           //残り時間が０になった時の処理（タイマーの切り替え）
           if (timerCounter < 0) {
             //通知の表示
-            showFinish();
+            if (widget.notification) showFinish();
             //focusタイマー終了後の処理
             if (focusOrRest == 1) {
               alarmStop(); //もし間隔が短すぎて音が鳴っていたら止める
