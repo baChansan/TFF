@@ -163,94 +163,145 @@ class _MyHomePageState extends State<MyHomePage> {
         .normalTimerList;
     final focusTimerListState = context.watch<ChangeListState>().focusTimerList;
     final WatchListState = context.watch<ChangeListState>().watchList;
+    double t = 2; //Dividerの線の厚さ
+    Color linecolor = Colors.grey;
     //各モードの導入部分
     final List<Widget> TimerMode = <Widget>[
       //------------------------------------------------------0 NormalTimer------------------------------------------------------
       SizedBox(
         height: 500,
-        child: ListView /*（スクロール可能な）リストの表示*/ (
-          children: [
-            //リストに保存してあるタイマーのデータを出力
-            for (MakeNormalTimer s in normalTimerListState) s.TimerSet(context),
-            //タイマーが削除されたときの処理
-            //タイマーを追加するための欄
-            ListTile(
-              title: Center(
-                child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
+        child: ListView.builder /*（スクロール可能な）リストの表示*/ (
+          itemCount: normalTimerListState.length + 1,
+          //まずタイマーリストの構築
+          itemBuilder: (context, index) {
+            return Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: linecolor, width: t),
+                ),
               ),
-              onTap: () async {
-                Object? testNum = await Navigator.push(
-                  context,
-                  MaterialPageRoute<MakeNormalTimer>(
-                    builder: (context) => const SetNormalTimer(),
-                  ),
-                );
-                //保存されずに戻るボタンを押されたときと分岐させる
-                if (testNum != null && testNum is MakeNormalTimer) {
-                  context.read<ChangeListState>().addNormalTimerList(testNum);
-                  context.read<ChangeListState>().saveNormalTimer(
-                    context.read<ChangeListState>().normalTimerList,
-                  ); //関数によって保存
-                }
-              },
-            ),
-          ],
+              child:
+                  index <
+                      normalTimerListState
+                          .length //返すwidgetを3項演算子で分岐する(:の左がtrue)
+                  ? normalTimerListState[index].TimerSet(context)
+                  : ListTile(
+                      title: Center(
+                        child: Text(
+                          "新たなタイマーを追加する",
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      onTap: () async {
+                        Object? testNum = await Navigator.push(
+                          context,
+                          MaterialPageRoute<MakeNormalTimer>(
+                            builder: (context) => const SetNormalTimer(),
+                          ),
+                        );
+                        //保存されずに戻るボタンを押されたときと分岐させる
+                        if (testNum != null && testNum is MakeNormalTimer) {
+                          context.read<ChangeListState>().addNormalTimerList(
+                            testNum,
+                          );
+                          context.read<ChangeListState>().saveNormalTimer(
+                            context.read<ChangeListState>().normalTimerList,
+                          ); //関数によって保存
+                        }
+                      },
+                    ),
+            );
+          },
         ),
       ),
       //------------------------------------------------------1 FocusTimer------------------------------------------------------
       SizedBox(
         height: 500,
-        child: ListView /*（スクロール可能な）リストの表示*/ (
-          children: [
-            for (FocusRest s in focusTimerListState) s.TimerSet(context),
-            ListTile(
-              title: Center(
-                child: Text("新たなタイマーを追加する", style: TextStyle(fontSize: 13)),
+        child: ListView.builder /*（スクロール可能な）リストの表示*/ (
+          itemCount: focusTimerListState.length + 1,
+          //まずタイマーリストの構築
+          itemBuilder: (context, index) {
+            return Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: linecolor, width: t),
+                ),
               ),
-              onTap: () async {
-                Object? testNum = await Navigator.push(
-                  context,
-                  MaterialPageRoute<FocusRest>(
-                    builder: (context) => SetFocusTimer(),
-                  ),
-                );
-                if (testNum != null && testNum is FocusRest) {
-                  context.read<ChangeListState>().addFocusTimerList(testNum);
-                  context.read<ChangeListState>().saveFocusTimer(
-                    context.read<ChangeListState>().focusTimerList,
-                  ); //関数によって保存
-                }
-              },
-            ),
-          ],
+              child:
+                  index <
+                      focusTimerListState
+                          .length //返すwidgetを3項演算子で分岐する(:の左がtrue)
+                  ? focusTimerListState[index].TimerSet(context)
+                  : ListTile(
+                      title: Center(
+                        child: Text(
+                          "新たなタイマーを追加する",
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      onTap: () async {
+                        Object? testNum = await Navigator.push(
+                          context,
+                          MaterialPageRoute<FocusRest>(
+                            builder: (context) => SetFocusTimer(),
+                          ),
+                        );
+                        if (testNum != null && testNum is FocusRest) {
+                          context.read<ChangeListState>().addFocusTimerList(
+                            testNum,
+                          );
+                          context.read<ChangeListState>().saveFocusTimer(
+                            context.read<ChangeListState>().focusTimerList,
+                          ); //関数によって保存
+                        }
+                      },
+                    ),
+            );
+          },
         ),
       ),
       //------------------------------------------------------2 watch------------------------------------------------------
       SizedBox(
         height: 500,
-        child: ListView /*（スクロール可能な）リストの表示*/ (
-          children: [
-            for (MakeWatch s in WatchListState) s.watchSet(context),
-            ListTile(
-              title: Center(
-                child: Text("新たな時計を追加する", style: TextStyle(fontSize: 13)),
+        child: ListView.builder /*（スクロール可能な）リストの表示*/ (
+          itemCount: WatchListState.length + 1,
+          //まずタイマーリストの構築
+          itemBuilder: (context, index) {
+            return Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: linecolor, width: t),
+                ),
               ),
-              onTap: () async {
-                Object? testNum = await Navigator.push(
-                  context,
-                  MaterialPageRoute<MakeWatch>(
-                    builder: (context) => SetWatch(),
-                  ),
-                );
-                if (testNum != null && testNum is MakeWatch) {
-                  context.read<ChangeListState>().addWatchList(testNum);
-                  context.read<ChangeListState>().saveWatch(
-                    context.read<ChangeListState>().watchList,
-                  ); //関数によって保存
-                }
-              },
-            ),
-          ],
+              child:
+                  index <
+                      WatchListState
+                          .length //返すwidgetを3項演算子で分岐する(:の左がtrue)
+                  ? WatchListState[index].watchSet(context)
+                  : ListTile(
+                      title: Center(
+                        child: Text(
+                          "新たな時計を追加する",
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ),
+                      onTap: () async {
+                        Object? testNum = await Navigator.push(
+                          context,
+                          MaterialPageRoute<MakeWatch>(
+                            builder: (context) => SetWatch(),
+                          ),
+                        );
+                        if (testNum != null && testNum is MakeWatch) {
+                          context.read<ChangeListState>().addWatchList(testNum);
+                          context.read<ChangeListState>().saveWatch(
+                            context.read<ChangeListState>().watchList,
+                          ); //関数によって保存
+                        }
+                      },
+                    ),
+            );
+          },
         ),
       ),
       //------------------------------------------------------------------------------------------------------------------------
