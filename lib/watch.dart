@@ -104,15 +104,22 @@ class _Watch extends State<Watch> {
   }
 
   //時間になったときに音声を読み上げる
-  void alarmStart(int hour, int minute, int second) {
+  Future<void> alarmStart(int hour, int minute, int second) async {
     int readTime = 2; //読み上げの繰り返す回数
 
     void alarmOn() async {
+      final AudioPlayer playAlarm = AudioPlayer();
+      //音源を設定
+      await playAlarm.setSource(AssetSource(alarm.path));
+      //上記の音の長さを取得
+      Duration? alarmDuration = await playAlarm.getDuration();
+      Duration waitTime = alarmDuration ?? const Duration(milliseconds: 2700);
       if (widget.snooze_check) timeAdd(snooze_minute);
       String readWord = "$hourじ,$minute分になりました";
-      await AudioPlayer().play(AssetSource(alarm.path));
-      // 2.7秒間実行を一時停止（その間に音声を再生）する
-      await Future.delayed(const Duration(milliseconds: 2700));
+      await playAlarm.play(AssetSource(alarm.path));
+      //指定した時間待つ
+      await Future.delayed(waitTime);
+      playAlarm.dispose();
       //awaitが音声の読み終わるまでしっかり待ってくれるようにする
       await readWatch.awaitSpeakCompletion(true);
       for (int i = 0; i < readTime; i++) {
