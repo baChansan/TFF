@@ -200,129 +200,132 @@ class _SetNormalTimer extends State<SetNormalTimer> {
         toolbarHeight: 70,
       ),
 
-      body: Column(
-        //mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(height: blank_size),
-          //タイマーの名前を記入----------------------------------------------------
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              SizedBox(width: 15),
-              Text("タイマーの名前："),
-              SizedBox(width: 30),
-              SizedBox(
-                width: 225,
-                //入力部分
-                child: TextField(
-                  controller: titleController,
-                  //hitTextは入力欄に何も書かれていないときに表示するテキスト
-                  decoration: InputDecoration(hintText: "タイマーの名前"),
-                ),
-              ),
-              SizedBox(width: 15),
-            ],
-          ),
-          SizedBox(height: blank_size),
-          //タイマーの時間の入力-------------------------------------------------------
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              SizedBox(width: 15),
-              Text("タイマーの時間"),
-              SizedBox(width: 25),
-              Text(
-                "$hour:${minute.toString().padLeft(2, '0')}:${second.toString().padLeft(2, '0')}",
-                style: TextStyle(fontSize: 30),
-              ),
-              SizedBox(width: 25),
-              OutlinedButton(
-                onPressed: () {
-                  showTimerpicker(context);
-                },
-                child: Text("変更する"),
-              ),
-              SizedBox(width: 15),
-            ],
-          ),
-          SizedBox(height: blank_size),
-          //通知の確認------------------------------------------------------------------
-          Row(
-            children: [
-              SizedBox(width: 25),
-              Text("通知を表示する"),
-              SizedBox(width: 40),
-              Switch(
-                value: notification,
-                onChanged: (bool newValue) {
-                  setState(() {
-                    notification = newValue;
-                    if (newValue == false) {
-                      notification = false;
-                    }
-                  });
-                },
-              ),
-            ],
-          ),
-          SizedBox(height: blank_size),
-          //アラームの種類------------------------------------------------------------------
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              SizedBox(width: 25),
-              Text("アラームの種類："),
-              SizedBox(width: 15),
-              Text(alarm.name, style: TextStyle(fontSize: 20)),
-              SizedBox(width: 25),
-              OutlinedButton(
-                onPressed: () {
-                  showAlarmpicker(context);
-                },
-                child: Text("変更する"),
-              ),
-              SizedBox(width: 15),
-            ],
-          ),
-          SizedBox(height: blank_size),
-          OutlinedButton(
-            onPressed: () {
-              if (titleController.text.trimLeft().isEmpty) {
-                //警告文の表示の処理
-                final snackBar = SnackBar(
-                  content: const Text("タイマーの名前を決めてください"),
-                  backgroundColor: const Color.fromARGB(255, 245, 46, 245),
-                );
-                //snackBarを定義したのちに以下を実行する
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-              } else if (hour == 0 && minute == 0 && second == 0) {
-                final snackBar = SnackBar(
-                  content: const Text("時間を設定してください"),
-                  backgroundColor: const Color.fromARGB(255, 245, 46, 245),
-                );
-                //snackBarを定義したのちに以下を実行する
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-              } else {
-                //ボタンを押されたときに入力されていたものをint型に変換
-                //それが数字じゃなかったときにエラーメッセージを表示
-                //コントローラー名.textで値を取得できる
-                //入力された値をmain.dartへFocusRest型として返す
-                Navigator.pop(
-                  context,
-                  MakeNormalTimer(
-                    title: titleController.text,
-                    focusH: hour,
-                    focusM: minute,
-                    focusS: second,
-                    notification: notification,
-                    alarm: alarm,
+      body: SingleChildScrollView(
+        child: Column(
+          //mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(height: blank_size),
+            //タイマーの名前を記入----------------------------------------------------
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                SizedBox(width: 15),
+                Text("タイマーの名前："),
+                SizedBox(width: 30),
+                SizedBox(
+                  width: 225,
+                  //入力部分
+                  child: TextField(
+                    controller: titleController,
+                    //hitTextは入力欄に何も書かれていないときに表示するテキスト
+                    decoration: InputDecoration(hintText: "タイマーの名前"),
                   ),
-                );
-              }
-            },
-            child: const Text('OK', style: TextStyle(fontSize: 20)),
-          ),
-        ],
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //タイマーの時間の入力-------------------------------------------------------
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                SizedBox(width: 15),
+                Text("タイマーの時間"),
+                SizedBox(width: 25),
+                Text(
+                  "$hour:${minute.toString().padLeft(2, '0')}:${second.toString().padLeft(2, '0')}",
+                  style: TextStyle(fontSize: 30),
+                ),
+                SizedBox(width: 25),
+                OutlinedButton(
+                  onPressed: () {
+                    showTimerpicker(context);
+                  },
+                  child: Text("変更する"),
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //通知の確認------------------------------------------------------------------
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                //SizedBox(width: 25),
+                Text("通知を表示する"),
+                SizedBox(width: 40),
+                Switch(
+                  value: notification,
+                  onChanged: (bool newValue) {
+                    setState(() {
+                      notification = newValue;
+                      if (newValue == false) {
+                        notification = false;
+                      }
+                    });
+                  },
+                ),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            //アラームの種類------------------------------------------------------------------
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                SizedBox(width: 25),
+                Text("アラームの種類："),
+                SizedBox(width: 15),
+                Text(alarm.name, style: TextStyle(fontSize: 20)),
+                SizedBox(width: 25),
+                OutlinedButton(
+                  onPressed: () {
+                    showAlarmpicker(context);
+                  },
+                  child: Text("変更する"),
+                ),
+                SizedBox(width: 15),
+              ],
+            ),
+            SizedBox(height: blank_size),
+            OutlinedButton(
+              onPressed: () {
+                if (titleController.text.trimLeft().isEmpty) {
+                  //警告文の表示の処理
+                  final snackBar = SnackBar(
+                    content: const Text("タイマーの名前を決めてください"),
+                    backgroundColor: const Color.fromARGB(255, 245, 46, 245),
+                  );
+                  //snackBarを定義したのちに以下を実行する
+                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                } else if (hour == 0 && minute == 0 && second == 0) {
+                  final snackBar = SnackBar(
+                    content: const Text("時間を設定してください"),
+                    backgroundColor: const Color.fromARGB(255, 245, 46, 245),
+                  );
+                  //snackBarを定義したのちに以下を実行する
+                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                } else {
+                  //ボタンを押されたときに入力されていたものをint型に変換
+                  //それが数字じゃなかったときにエラーメッセージを表示
+                  //コントローラー名.textで値を取得できる
+                  //入力された値をmain.dartへFocusRest型として返す
+                  Navigator.pop(
+                    context,
+                    MakeNormalTimer(
+                      title: titleController.text,
+                      focusH: hour,
+                      focusM: minute,
+                      focusS: second,
+                      notification: notification,
+                      alarm: alarm,
+                    ),
+                  );
+                }
+              },
+              child: const Text('OK', style: TextStyle(fontSize: 20)),
+            ),
+          ],
+        ),
       ),
     );
   }

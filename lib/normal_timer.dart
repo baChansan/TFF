@@ -175,6 +175,8 @@ class _NormalTimer extends State<NormalTimer> {
 
   @override
   Widget build(BuildContext context) {
+    //画面の横幅
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -189,42 +191,47 @@ class _NormalTimer extends State<NormalTimer> {
       ),
 
       //中身
-      body: Center(
-        child: Column(
+      body: Container(
+        height: double.infinity,
+        width: double.infinity,
+        child: Stack(
           children: [
-            SizedBox(height: 130),
             //タイム
-            Text(
-              //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
-              "${hourTime..toString().padLeft(2, '0')}:${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
-              style: TextStyle(fontSize: 100, color: Colors.deepPurpleAccent),
+            Align(
+              alignment: Alignment(0, -0.45),
+              child: Text(
+                //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
+                "${hourTime..toString().padLeft(2, '0')}:${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
+                style: TextStyle(
+                  fontSize: screenWidth / 4,
+                  color: Colors.deepPurpleAccent,
+                ),
+              ),
             ),
             //
-            SizedBox(height: 200),
             //ボタン
-            Row(
-              children: [
-                Spacer(flex: 3), //flexの値が多いとSpacerでの空白になる割合が増える
-                IconButton(
-                  onPressed: () {
-                    if (timerCounter > 0) {
-                      startTimer(); //タイマー関数を起動
-                    } else {
-                      alarmStop(); //タイマーが0になっているとき、音が鳴るのでそれをタップで止める
-                    }
-                  },
-                  icon: Icon(timerIcon, size: 150),
-                ),
-                SizedBox(width: 15),
-                //タイマーの時間をリセットする
-                IconButton(
-                  onPressed: () {
-                    resetTimer();
-                  },
-                  icon: Icon(Icons.refresh, size: 50),
-                ),
-                Spacer(), //flexの初期値は1
-              ],
+            Align(
+              alignment: Alignment(0, 0.65),
+              child: IconButton(
+                onPressed: () {
+                  if (timerCounter > 0) {
+                    startTimer(); //タイマー関数を起動
+                  } else {
+                    alarmStop(); //タイマーが0になっているとき、音が鳴るのでそれをタップで止める
+                  }
+                },
+                icon: Icon(timerIcon, size: screenWidth / 3.5),
+              ),
+            ),
+            //タイマーの時間をリセットする
+            Align(
+              alignment: Alignment(0.7, 0.65 - (1 / 21)),
+              child: IconButton(
+                onPressed: () {
+                  resetTimer();
+                },
+                icon: Icon(Icons.refresh, size: screenWidth / 7),
+              ),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:focus_timer/alarm_list.dart';
 import 'package:focus_timer/change_list_state.dart';
+import 'package:focus_timer/list_size_number.dart';
 import 'package:focus_timer/set_watch.dart';
 import 'package:focus_timer/watch.dart';
 import 'package:provider/provider.dart';
@@ -52,6 +53,11 @@ class MakeWatch {
     );
   }
 
+  //画面に対するリストやアイコンなどの大きさ
+  final listSize = ListSizeNumber().listSize;
+  final iconSize = ListSizeNumber().IconSize;
+  final letterSize = ListSizeNumber().letterSize;
+
   //ダイアログを表示する関数
   void deleteshowDialog(BuildContext context) {
     showDialog(
@@ -90,8 +96,9 @@ class MakeWatch {
 
   //:を押したときに詳細メニューを表示
   PopupMenuButton<String> detailMenu(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
     return PopupMenuButton(
-      icon: const Icon(Icons.more_vert),
+      icon: Icon(Icons.more_vert, size: screenHeight / iconSize),
       itemBuilder: (context) => [
         //選択肢の表示
         PopupMenuItem<String>(value: "delete", child: Text("削除")),
@@ -196,41 +203,50 @@ class MakeWatch {
   }
 
   Widget watchSet(BuildContext context) {
-    return ListTile(
-      title: Text(title, style: TextStyle(fontSize: 20)),
-      //画面推移
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (context) => Watch(
-              title: title,
-              alarm_check: alarm_check,
-              alarm_hour: alarm_hour,
-              alarm_minute: alarm_minute,
-              alarm: alarm,
-              snooze_check: snooze_check,
-              snooze_minute: snooze_minute,
-            ),
+    final screenHeight = MediaQuery.of(context).size.height;
+    return SizedBox(
+      height: screenHeight / listSize,
+      child: Center(
+        child: ListTile(
+          title: Text(
+            title,
+            style: TextStyle(fontSize: screenHeight / letterSize),
           ),
-        );
-      },
-      //
-      //tailing->リストの右側に設置
-      trailing: Row(
-        /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            onPressed: () {
-              showCheckWatch(context);
-            },
-            icon: Icon(Icons.timer),
+          //画面推移
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => Watch(
+                  title: title,
+                  alarm_check: alarm_check,
+                  alarm_hour: alarm_hour,
+                  alarm_minute: alarm_minute,
+                  alarm: alarm,
+                  snooze_check: snooze_check,
+                  snooze_minute: snooze_minute,
+                ),
+              ),
+            );
+          },
+          //
+          //tailing->リストの右側に設置
+          trailing: Row(
+            /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                onPressed: () {
+                  showCheckWatch(context);
+                },
+                icon: Icon(Icons.timer, size: screenHeight / iconSize),
+              ),
+              SizedBox(width: 2) /*アイコン同士の間隔をあける*/, //削除などのメニューを表示する
+              //削除などのメニューを表示する
+              detailMenu(context),
+            ],
           ),
-          SizedBox(width: 2) /*アイコン同士の間隔をあける*/, //削除などのメニューを表示する
-          //削除などのメニューを表示する
-          detailMenu(context),
-        ],
+        ),
       ),
     );
   }

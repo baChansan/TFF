@@ -196,6 +196,8 @@ class _FocusTimer extends State<FocusTimer> {
 
   @override
   Widget build(BuildContext context) {
+    //画面の横幅
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -210,34 +212,46 @@ class _FocusTimer extends State<FocusTimer> {
       ),
 
       //中身
-      body: Center(
-        child: Column(
-          //ウィジェット間の空白はSizeedBoxで調節
+      //Alignによって画面の指定した割合にあった位置に配置する(-1,-1が左上)
+      //Containerの以下の記述でその対象を画面全体にする
+      body: Container(
+        height: double.infinity,
+        width: double.infinity,
+        child: Stack(
           children: [
-            //空白をあける
-            SizedBox(height: 50),
             //現在動いてるタイマーの名前を表示
-            Text(
-              timerName,
-              style: TextStyle(fontSize: 30, color: timerNameColor),
+            Align(
+              alignment: const Alignment(-0.0, -0.75),
+              child: Text(
+                timerName,
+                style: TextStyle(
+                  fontSize: screenWidth / 16,
+                  color: timerNameColor,
+                ),
+              ),
             ),
-            //空白をあける
-            SizedBox(height: 50),
             //タイム
-            Text(
-              //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
-              "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
-              style: TextStyle(fontSize: 110, color: Colors.deepPurpleAccent),
+            Align(
+              alignment: const Alignment(0, -0.5),
+              child: Text(
+                //表示する文字、toStringでint型を文字列に変換,padLeftはn桁で表示し0で埋める
+                "${minuteTime.toString().padLeft(2, '0')}:${secondTime.toString().padLeft(2, '0')}",
+                style: TextStyle(
+                  fontSize: screenWidth / 3.5,
+                  color: Colors.deepPurpleAccent,
+                ),
+              ),
             ),
-            //空白をあける
-            SizedBox(height: 200),
             //ボタン
-            IconButton(
-              onPressed: () {
-                //アイコンをタップすると時間がスタートするようにする
-                startTimer(); //タイマー関数を起動
-              },
-              icon: Icon(timerIcon, size: 150),
+            Align(
+              alignment: Alignment(0, 0.5),
+              child: IconButton(
+                onPressed: () {
+                  //アイコンをタップすると時間がスタートするようにする
+                  startTimer(); //タイマー関数を起動
+                },
+                icon: Icon(timerIcon, size: screenWidth / 3.5),
+              ),
             ),
           ],
         ),

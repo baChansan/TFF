@@ -224,8 +224,10 @@ class _SetWatch extends State<SetWatch> {
             SizedBox(height: blank_size),
             //時計の名前を記入----------------------------------------------------
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Text("      時計の名前"),
+                SizedBox(width: 15),
+                Text("時計の名前"),
                 SizedBox(width: 30),
                 SizedBox(
                   width: 225,
@@ -236,13 +238,15 @@ class _SetWatch extends State<SetWatch> {
                     decoration: InputDecoration(hintText: "時計の名前"),
                   ),
                 ),
+                SizedBox(width: 15),
               ],
             ),
             SizedBox(height: blank_size),
             //アラームをONにするかどうかを切り替える--------------------------------
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                SizedBox(width: 25),
+                //SizedBox(width: 25),
                 Text("アラームを使用する"),
                 SizedBox(width: 35),
                 Switch(
@@ -263,8 +267,9 @@ class _SetWatch extends State<SetWatch> {
             //アラームの時刻の入力-------------------------------------------------------
             if (alarm_check) //アラームがoffの場合は表示しない
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  SizedBox(width: 40),
+                  SizedBox(width: 15),
                   Text("アラームの時刻："),
                   SizedBox(width: 25),
                   Text(
@@ -287,7 +292,7 @@ class _SetWatch extends State<SetWatch> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  SizedBox(width: 25),
+                  SizedBox(width: 15),
                   Text("アラームの種類："),
                   SizedBox(width: 15),
                   Text(alarm.name, style: TextStyle(fontSize: 20)),
@@ -305,8 +310,9 @@ class _SetWatch extends State<SetWatch> {
             //スヌーズの使用の確認--------------------------------------------------
             if (alarm_check)
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  SizedBox(width: 40),
+                  //SizedBox(width: 40),
                   Text("スヌーズを使用する"),
                   SizedBox(width: 35),
                   Switch(
@@ -324,8 +330,9 @@ class _SetWatch extends State<SetWatch> {
             //スヌーズの時間の間隔の設定
             if (alarm_check && snooze_check)
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  SizedBox(width: 40),
+                  SizedBox(width: 15),
                   Text("スヌーズの時間の感覚："),
                   SizedBox(width: 15),
                   Text(

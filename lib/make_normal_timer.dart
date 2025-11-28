@@ -4,6 +4,7 @@ import 'package:focus_timer/normal_timer.dart';
 import 'package:focus_timer/set_normal_timer.dart';
 import 'package:provider/provider.dart'; //状態管理パッケージ
 import 'alarm_list.dart';
+import 'list_size_number.dart';
 
 //タイマーの名前、時間を受け取ってそれを用いて画面遷移を行う
 class MakeNormalTimer {
@@ -47,6 +48,10 @@ class MakeNormalTimer {
           AlarmList(name: "とびたち", path: "alarm/alarm1.mp3"),
     );
   }
+  //画面に対するリストやアイコンなどの大きさ
+  final listSize = ListSizeNumber().listSize;
+  final iconSize = ListSizeNumber().IconSize;
+  final letterSize = ListSizeNumber().letterSize;
   //ダイアログを表示する関数
   void deleteshowDialog(BuildContext context) {
     showDialog(
@@ -88,8 +93,10 @@ class MakeNormalTimer {
 
   //:を押したときに詳細メニューを表示
   PopupMenuButton<String> detailMenu(BuildContext context) {
+    //画面の縦幅
+    final screenHeight = MediaQuery.of(context).size.height;
     return PopupMenuButton(
-      icon: const Icon(Icons.more_vert),
+      icon: Icon(Icons.more_vert, size: screenHeight / iconSize),
       itemBuilder: (context) => [
         //選択肢の表示
         PopupMenuItem<String>(value: "delete", child: Text("削除")),
@@ -180,41 +187,52 @@ class MakeNormalTimer {
   }
 
   Widget TimerSet(BuildContext context) {
-    return ListTile(
-      title: Text(title, style: TextStyle(fontSize: 20)),
+    //画面の縦幅
+    final screenHeight = MediaQuery.of(context).size.height;
 
-      //画面推移
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (context) => NormalTimer(
-              title: title,
-              focusH: focusH,
-              focusM: focusM,
-              focusS: focusS,
-              notification: notification,
-              alarm: alarm,
-            ),
+    return SizedBox(
+      height: screenHeight / listSize,
+      child: Center(
+        child: ListTile(
+          title: Text(
+            title,
+            style: TextStyle(fontSize: screenHeight / letterSize),
           ),
-        );
-      },
-      //
-      //tailing->リストの右側に設置
-      trailing: Row(
-        /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            onPressed: () {
-              showCheckNormalTimer(context);
-            },
-            icon: Icon(Icons.timer),
+
+          //画面推移
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => NormalTimer(
+                  title: title,
+                  focusH: focusH,
+                  focusM: focusM,
+                  focusS: focusS,
+                  notification: notification,
+                  alarm: alarm,
+                ),
+              ),
+            );
+          },
+          //
+          //tailing->リストの右側に設置
+          trailing: Row(
+            /*Rowが幅いっぱいに適用されるためこれを用いて最小限の幅にする*/
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                onPressed: () {
+                  showCheckNormalTimer(context);
+                },
+                icon: Icon(Icons.timer, size: screenHeight / iconSize),
+              ),
+              SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
+              //削除などのメニューを表示する
+              detailMenu(context),
+            ],
           ),
-          SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
-          //削除などのメニューを表示する
-          detailMenu(context),
-        ],
+        ),
       ),
     );
   }

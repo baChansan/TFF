@@ -5,6 +5,7 @@ import 'package:focus_timer/alarm_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために使用
 import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
+import 'package:google_fonts/google_fonts.dart';
 
 //通常のカウントダウンタイマーの構築
 class Watch extends StatefulWidget {
@@ -188,15 +189,27 @@ class _Watch extends State<Watch> {
     //------------------------------------------------------------------
     //スマホ画面の幅を取得
     final screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: Center(
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Text(
-              "$hour:$minute:$second",
-              style: TextStyle(fontSize: screenWidth / 4),
+            Padding(
+              padding: EdgeInsets.only(top: screenHeight / 8),
+              child: Transform.scale /*ウィジェットのスケールを変更する*/ (
+                scaleY: 1.45,
+                alignment: Alignment.bottomCenter,
+                child: Text(
+                  "$hour:$minute:$second",
+                  style: GoogleFonts.mPlusRounded1c(
+                    fontSize: screenWidth / 5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  //TextStyle(fontSize: screenWidth / 4),
+                ),
+              ),
             ),
             if (widget.alarm_check)
               // Alignを使って、Stack内での位置を調整

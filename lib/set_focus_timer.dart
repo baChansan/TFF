@@ -301,11 +301,13 @@ class _SetFocusTimer extends State<SetFocusTimer> {
         child: Column(
           //mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(height: 100),
+            SizedBox(height: blank_size),
             //タイマーの名前を記入----------------------------------------------------
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Text("      タイマーの名前"),
+                SizedBox(width: 15),
+                Text("タイマーの名前"),
                 SizedBox(width: 30),
                 SizedBox(
                   width: 225,
@@ -316,11 +318,13 @@ class _SetFocusTimer extends State<SetFocusTimer> {
                     decoration: InputDecoration(hintText: "タイマーの名前"),
                   ),
                 ),
+                SizedBox(width: 15),
               ],
             ),
             SizedBox(height: blank_size),
             //作業時間の入力-------------------------------------------------------
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 SizedBox(width: 25),
                 Text("focusタイマー："),
@@ -342,6 +346,7 @@ class _SetFocusTimer extends State<SetFocusTimer> {
             SizedBox(height: blank_size),
             //休憩時間の入力-------------------------------------------------------
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 SizedBox(width: 25),
                 Text("restタイマー："),
@@ -363,9 +368,10 @@ class _SetFocusTimer extends State<SetFocusTimer> {
             SizedBox(height: blank_size),
             //通知をするかどうか------------------------------------------------
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                SizedBox(width: 25),
-                Text("通知を表示する"),
+                //SizedBox(width: 25),
+                Text("通知を表示する："),
                 SizedBox(width: 40),
                 Switch(
                   value: notification,
@@ -382,7 +388,10 @@ class _SetFocusTimer extends State<SetFocusTimer> {
             ),
             SizedBox(height: blank_size),
             //focustimerのアラーム音------------------------------------------------
-            Row(children: [SizedBox(width: 25), Text("focus timerのアラームの種類：")]),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [Text("focus timerのアラームの種類：")],
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -400,7 +409,10 @@ class _SetFocusTimer extends State<SetFocusTimer> {
             ),
             SizedBox(height: blank_size),
             //resttimerのアラーム音
-            Row(children: [SizedBox(width: 25), Text("rest timerのアラームの種類：")]),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [Text("rest timerのアラームの種類：")],
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
