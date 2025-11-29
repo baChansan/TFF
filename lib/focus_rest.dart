@@ -222,6 +222,8 @@ class FocusRest {
           title: Text(
             title,
             style: TextStyle(fontSize: screenHeight / letterSize),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis, //はみ出したら...とする
           ),
 
           //画面推移
@@ -250,10 +252,9 @@ class FocusRest {
             children: [
               IconButton(
                 onPressed: () {
-                  //TODO:アイコンをタップすると設定されている時間を表示する（ゆくゆくは時間を変更できるようになんかもしたい）
                   showCheckNormalTimer(context);
                 },
-                icon: Icon(Icons.timer, size: screenHeight / iconSize),
+                icon: Icon(Icons.hourglass_full, size: screenHeight / iconSize),
               ),
               SizedBox(width: 2) /*アイコン同士の間隔をあける*/,
               //削除などのメニューを表示する

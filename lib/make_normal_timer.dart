@@ -197,6 +197,8 @@ class MakeNormalTimer {
           title: Text(
             title,
             style: TextStyle(fontSize: screenHeight / letterSize),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis, //はみ出したら...とする
           ),
 
           //画面推移

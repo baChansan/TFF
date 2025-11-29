@@ -211,6 +211,8 @@ class MakeWatch {
           title: Text(
             title,
             style: TextStyle(fontSize: screenHeight / letterSize),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis, //はみ出したら...とする
           ),
           //画面推移
           onTap: () {
@@ -239,7 +241,7 @@ class MakeWatch {
                 onPressed: () {
                   showCheckWatch(context);
                 },
-                icon: Icon(Icons.timer, size: screenHeight / iconSize),
+                icon: Icon(Icons.watch, size: screenHeight / iconSize),
               ),
               SizedBox(width: 2) /*アイコン同士の間隔をあける*/, //削除などのメニューを表示する
               //削除などのメニューを表示する
