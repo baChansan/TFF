@@ -38,6 +38,8 @@ dependencies:
   flutter_tts: ^4.2.3 #add(読み上げ機能を用いるため)
   audioplayers: ^6.0.0 #add(音声を再生するためのもの)
   google_fonts: ^6.3.2 #googleが提供しているフォントを使用する
+  timezone: ^0.10.1
+  flutter_timezone: ^5.0.1
 
 dev_dependencies:
   flutter_test:

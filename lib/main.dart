@@ -11,10 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart'; //アプリを閉�
 import 'dart:convert';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 import 'package:provider/provider.dart'; //状態管理パッケージ
+import 'package:google_fonts/google_fonts.dart';
 
 //flutter pub add flutter_local_notificationsをインストール（通知機能のため）
-
-//TODO: シンプルな時計も作りたい（画面いっぱいに表示して、設定した時間になったら読み上げる機能を付ける）
 
 void main() {
   //画面を横向きにする(アプリ全体に適応するときはrunAppの前に記述)-----------
@@ -25,6 +24,9 @@ void main() {
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp, // 縦向き（通常）
   ]);
+  //------------------------------------------------------------------
+  //通知に関する記述---------------------------------------------------
+
   //------------------------------------------------------------------
   runApp(
     //全体でChangeNotifierクラスを子Widgetから参照できるようになる
@@ -383,6 +385,14 @@ class _MyHomePageState extends State<MyHomePage> {
             color: const Color.fromARGB(255, 1, 134, 94),
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              showInformation(context);
+            },
+            icon: Icon(Icons.info),
+          ),
+        ],
         backgroundColor: const Color.fromARGB(255, 203, 185, 252),
         toolbarHeight: 70 /*AppBarの部分の大きさを変えることができる(デフォルトで56)*/,
       ),
@@ -405,6 +415,69 @@ class _MyHomePageState extends State<MyHomePage> {
         currentIndex: selectedMode, //今現在アクティブなページ番号を指定
         onTap: onTappedChange,
       ),
+    );
+  }
+
+  //設定した時計のアラームなどを確認、変更する
+  void showInformation(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, //画面の外をタップしても消えないようにする
+
+      builder: (BuildContext dialogContext) {
+        var bodyFont = GoogleFonts.kosugi;
+        var EbodyFont = GoogleFonts.notoSans;
+        return AlertDialog(
+          backgroundColor: Color.fromARGB(255, 213, 231, 255),
+          title: Text("このアプリについて", style: bodyFont()),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(
+                  style: bodyFont(),
+                  children: [
+                    TextSpan(text: "基本的に時間が見える状況で使用していただくことを想定しているため、"),
+                    TextSpan(
+                      text: "画面を開いていないとアラームや音声が再生されません。",
+                      style: bodyFont(fontSize: 14, color: Colors.red),
+                    ),
+                    TextSpan(
+                      text: "また、作業や勉強のために用いる方は集中モードなどで通知をオフにすることをおすすめいたします",
+                    ),
+                  ],
+                ),
+              ),
+              //normaltimer
+              Text("～Timer～", style: EbodyFont(fontSize: 17)),
+              Text(
+                "通常のカウントダウンタイマーです。通知をオンにするとバックグラウンドでタイマーが0になったときに通知されるようになります。",
+                style: bodyFont(fontSize: 14),
+              ),
+              //focustimer
+              Text("～Focus Timer～", style: EbodyFont(fontSize: 17)),
+              Text(
+                "2種類のタイマーが交互に作動し、一方は作業時間もう一方は(短時間の)休憩時間とすることで高い集中力で作業するのに最適です。(※バックグラウンドへ行くとタイマーが止まっていしまいます)",
+                style: bodyFont(fontSize: 14),
+              ),
+              //watch
+              Text("～Watch～", style: EbodyFont(fontSize: 17)),
+              Text(
+                "置時計として利用できます。設定によって指定の時刻を音声によってお知らせいたします。",
+                style: bodyFont(fontSize: 14),
+              ),
+            ],
+          ), //ダイアログの警告文
+          actions: [
+            //okボタン
+            TextButton(
+              child: Text("OK", style: bodyFont()),
+              onPressed: () => Navigator.of(dialogContext).pop(), //ダイアログを閉じる
+            ),
+          ],
+        );
+      },
     );
   }
 }

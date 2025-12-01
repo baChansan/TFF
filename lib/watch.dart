@@ -49,7 +49,7 @@ class Watch extends StatefulWidget {
   State<Watch> createState() => _Watch();
 }
 
-class _Watch extends State<Watch> {
+class _Watch extends State<Watch> with WidgetsBindingObserver {
   //ユーザの地域の時刻を取得
   String hour = "";
   String minute = "";
@@ -59,6 +59,8 @@ class _Watch extends State<Watch> {
   late int alarm_minute;
   late AlarmList alarm;
   late int snooze_minute;
+  //バックグラウンドから帰ってきたときにスヌーズを適切に更新するのに用いる(スヌーズによるアラーム実行の日付を保存)
+  late DateTime alarmDate;
 
   //時刻を更新
   void getTime() {
@@ -82,6 +84,21 @@ class _Watch extends State<Watch> {
     });
   }
 
+  @override
+  //アプリが開かれているか、閉じているか、戻ってきたかを監視しその動きに応じて処理を行う
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      print("条件分岐してます");
+      if (widget.snooze_check) {
+        print("実行");
+        timeAdd(widget.snooze_minute!);
+      }
+    } else if (state == AppLifecycleState.paused) {
+      // アプリが「一時停止」した（バックグラウンドに行った）とき
+      //特に指定する処理はない
+    }
+  }
+
   // TTSの初期設定 (言語など)
   final FlutterTts readWatch = FlutterTts(); // TTSのインスタンス
 
@@ -94,12 +111,39 @@ class _Watch extends State<Watch> {
 
   //スヌーズでアラームの時間を進めるときに使う
   void timeAdd(int minute) {
+    bool checkLoop() {
+      DateTime now = DateTime.now();
+      //時刻を0:00:00にしてくれる
+      DateTime nowDate = DateUtils.dateOnly(now);
+      alarmDate = DateUtils.dateOnly(alarmDate);
+      if (alarmDate.isBefore(nowDate)) {
+        return true;
+      } else if (alarmDate.isAfter(nowDate)) {
+        return false;
+      } else {
+        if (now.hour > alarm_hour) {
+          return true;
+        } else {
+          if (now.minute >= alarm_minute) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     setState(() {
-      alarm_minute += minute;
-      if (alarm_minute >= 60) {
-        alarm_minute -= 60;
-        alarm_hour += 1;
-        if (alarm_hour == 24) alarm_hour = 0;
+      while (checkLoop()) {
+        alarm_minute += minute;
+        if (alarm_minute >= 60) {
+          alarm_minute -= 60;
+          alarm_hour += 1;
+          //スヌーズが日付をまたいだ時
+          if (alarm_hour == 24) {
+            alarm_hour = 0;
+            alarmDate = alarmDate.add(const Duration(days: 1));
+          }
+        }
       }
     });
   }
@@ -150,6 +194,8 @@ class _Watch extends State<Watch> {
     WakelockPlus.toggle(enable: true);
     //読み上げ音声の初期設定
     initReadWatch();
+    //バックグラウンドでアラームの時間を迎えてしまったときに適切にスヌーズの時間を合わせるのに用いる
+    alarmDate = DateTime.now();
     if (widget.alarm_check) {
       alarm_hour = widget.alarm_hour!; //変数!でnullチェックを行う
       alarm_minute = widget.alarm_minute!;
@@ -158,6 +204,12 @@ class _Watch extends State<Watch> {
         snooze_minute = widget.snooze_minute!;
       }
     }
+    if ((alarmDate.hour > alarm_hour) ||
+        (alarmDate.hour == alarm_hour && alarmDate.minute > alarm_minute)) {
+      //このままだとアラームの日付に相違が生まれる可能性があるので日付をまたぐ場合makingDateを１日ずらす
+      alarmDate = alarmDate.add(const Duration(days: 1));
+    }
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
@@ -172,6 +224,7 @@ class _Watch extends State<Watch> {
     ]);
     //画面が勝手に落ちないようにしていたのを無効にする
     WakelockPlus.toggle(enable: false);
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 

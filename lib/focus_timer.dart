@@ -126,7 +126,7 @@ class _FocusTimer extends State<FocusTimer> {
     //通知内容の設定
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
-          'channel_id',
+          'focus_Timer_channel',
           'channel_name',
           importance: Importance.max, //重要度をマックスにして通知が出てくるようにする
         );
@@ -139,7 +139,7 @@ class _FocusTimer extends State<FocusTimer> {
     final String title = focusOrRest == 1 ? '作業終了！' : '休憩終了！';
     final String body = focusOrRest == 1 ? '休憩たーいむ。' : '作業はじめ！！！';
     await flutterLocalNotificationsPlugin.show(
-      0, // 通知ID
+      1, // 通知ID
       title, // タイトル
       body, // 本文
       notificationDetails,

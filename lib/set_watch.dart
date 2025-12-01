@@ -139,7 +139,15 @@ class _SetWatch extends State<SetWatch> {
                       });
                     },
                     //childrenはピッカーで表示するアイテムのリスト
-                    children: alarmlist.map((a) => Text(a.name)).toList(),
+                    children: alarmlist
+                        .map(
+                          (a) => Text(
+                            a.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis, //はみ出したら...とする
+                          ),
+                        )
+                        .toList(),
                   ),
                 ),
               ],
