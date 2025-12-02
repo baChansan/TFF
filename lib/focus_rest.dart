@@ -50,7 +50,7 @@ class FocusRest {
           json['notification'] as bool? ?? false, //引数が増えたことによる過去のデータの食い違いを防ぐ
       focusalarm:
           AlarmList.fromJson(json['focusalarm']) as AlarmList? ??
-          AlarmList(name: "おちつき", path: "alarm/focusalarm1.mp3"),
+          AlarmList(name: "ひといき", path: "alarm/focusalarm2.mp3"),
       restalarm:
           AlarmList.fromJson(json['restalarm']) as AlarmList? ??
           AlarmList(name: "はじまる", path: "alarm/restalarm1.mp3"),

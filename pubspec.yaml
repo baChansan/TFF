@@ -71,6 +71,7 @@ flutter:
     - assets\alarm\focusalarm1.mp3 #おちつき
     - assets\alarm\restalarm1.mp3 #はじまる
     - assets\alarm\alarm1.mp3 #とびたち
+    - assets\alarm\focusalarm2.mp3 #ひといき
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -22,8 +22,8 @@ class SetFocusTimer extends StatefulWidget {
     this.rS = 0,
     this.notification = false,
     this.focusalarm = const AlarmList(
-      name: "おちつき",
-      path: "alarm/focusalarm1.mp3",
+      name: "ひといき",
+      path: "alarm/focusalarm2.mp3",
     ),
     this.restalarm = const AlarmList(
       name: "はじまる",

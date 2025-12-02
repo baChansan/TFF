@@ -88,9 +88,7 @@ class _Watch extends State<Watch> with WidgetsBindingObserver {
   //アプリが開かれているか、閉じているか、戻ってきたかを監視しその動きに応じて処理を行う
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      print("条件分岐してます");
       if (widget.snooze_check) {
-        print("実行");
         timeAdd(widget.snooze_minute!);
       }
     } else if (state == AppLifecycleState.paused) {

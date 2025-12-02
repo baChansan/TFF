@@ -11,11 +11,12 @@ class AlarmList {
   }
 }
 
-final List<AlarmList> alarmlist = [
+List<AlarmList> alarmlist = [
   //normal timer
   AlarmList(name: "とびたち", path: "alarm/alarm1.mp3"), //デフォルト
   //focus timer
-  AlarmList(name: "おちつき", path: "alarm/focusalarm1.mp3"), //デフォルト
+  AlarmList(name: "おちつき", path: "alarm/focusalarm1.mp3"),
+  AlarmList(name: "ひといき", path: "alarm/focusalarm2.mp3"), //デフォルト
   //rest timer
   AlarmList(name: "はじまる", path: "alarm/restalarm1.mp3"), //デフォルト
   //時計

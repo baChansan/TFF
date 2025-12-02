@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- 正確な時間に通知をするために追加 -->
     <!--POST_NOTIFICATIONS: Allows the app to show notifications (Android 13+).-->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -38,6 +39,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- add 予約通知のために必要-->
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <!-- add end-->
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

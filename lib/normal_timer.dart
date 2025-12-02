@@ -175,31 +175,12 @@ class _NormalTimer extends State<NormalTimer> with WidgetsBindingObserver {
       notificationDetails,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
     );
-
-    print("=== 予約確認スタート ===");
-    // 現在予約されている通知リストを取得
-    final List<PendingNotificationRequest> pendingNotifications =
-        await flutterLocalNotificationsPlugin.pendingNotificationRequests();
-
-    print("予約数: ${pendingNotifications.length} 件");
-    print("終了時刻:$scheduledDate、tz.local:${tz.local}");
-    if (pendingNotifications.isEmpty) {
-      print("❌ 失敗: 予約リストが空です！権限エラーの可能性大。");
-    } else {
-      for (var notification in pendingNotifications) {
-        print(
-          "✅ 成功: ID=${notification.id}, Title=${notification.title} が予約されています。",
-        );
-      }
-    }
-    print("=======================");
   }
 
   //タイマーを止めたときに予約した時刻をキャンセルして誤って通知が鳴らないようにする
   Future<void> cancelNotification() async {
     // IDを指定してキャンセル (予約時と同じID: 0 を使う)
     await flutterLocalNotificationsPlugin.cancel(0);
-    print("通知の予約はきゃんせるされました");
   }
 
   //buildの中に関数を定義してしまうとsetStateで毎回関数が作られる(更新される)ので外に書く
@@ -221,8 +202,6 @@ class _NormalTimer extends State<NormalTimer> with WidgetsBindingObserver {
       //通知の予約
       if (widget.notification) {
         showFinish();
-
-        print("showFiniishを実行");
       }
       setState(() {
         timerRunning = true;
