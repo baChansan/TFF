@@ -107,21 +107,25 @@ class _Watch extends State<Watch> with WidgetsBindingObserver {
     await readWatch.setPitch(1.0); // 声の高さ (0.5〜2.0)
   }
 
-  //スヌーズでアラームの時間を進めるときに使う
+  //スヌーズでアラームの時間を進めるときに使う(trueなら進める)
   void timeAdd(int minute) {
     bool checkLoop() {
       DateTime now = DateTime.now();
       //時刻を0:00:00にしてくれる
       DateTime nowDate = DateUtils.dateOnly(now);
       alarmDate = DateUtils.dateOnly(alarmDate);
+      //アラームを鳴らす日付が現在の日付よりも前の時
       if (alarmDate.isBefore(nowDate)) {
         return true;
       } else if (alarmDate.isAfter(nowDate)) {
         return false;
+        //アラームの日付と現在の日付が同じの時
       } else {
+        //"-時"だけを見たとき、現在の時刻がすでにアラームを鳴らす時刻を過ぎているとき
         if (now.hour > alarm_hour) {
           return true;
-        } else {
+          //アラームと現在の"-時"が同じの時
+        } else if (now.hour == alarm_hour) {
           if (now.minute >= alarm_minute) {
             return true;
           }
@@ -201,12 +205,13 @@ class _Watch extends State<Watch> with WidgetsBindingObserver {
       if (widget.snooze_check) {
         snooze_minute = widget.snooze_minute!;
       }
+      if ((alarmDate.hour > alarm_hour) ||
+          (alarmDate.hour == alarm_hour && alarmDate.minute > alarm_minute)) {
+        //このままだとアラームの日付に相違が生まれる可能性があるので日付をまたぐ場合makingDateを１日ずらす
+        alarmDate = alarmDate.add(const Duration(days: 1));
+      }
     }
-    if ((alarmDate.hour > alarm_hour) ||
-        (alarmDate.hour == alarm_hour && alarmDate.minute > alarm_minute)) {
-      //このままだとアラームの日付に相違が生まれる可能性があるので日付をまたぐ場合makingDateを１日ずらす
-      alarmDate = alarmDate.add(const Duration(days: 1));
-    }
+
     WidgetsBinding.instance.addObserver(this);
   }
 

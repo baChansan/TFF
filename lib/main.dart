@@ -396,6 +396,7 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: const Color.fromARGB(255, 203, 185, 252),
         toolbarHeight: 70 /*AppBarの部分の大きさを変えることができる(デフォルトで56)*/,
       ),
+      backgroundColor: Colors.white,
       //中身(TimerModeの中身を選択されているものに表示する)
       body: Container(child: TimerMode[selectedMode]),
 
