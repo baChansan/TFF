@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:focus_timer/AdManager.dart';
 import 'package:focus_timer/alarm_list.dart';
 import 'package:focus_timer/list_size_number.dart';
 import 'package:focus_timer/set_focus_timer.dart';
@@ -80,6 +81,8 @@ class FocusRest {
             TextButton(
               child: Text("OK"),
               onPressed: () {
+                //広告を表示
+                AdManager.instance.showAd1();
                 Navigator.of(dialogContext).pop(); //ダイアログを閉じる
                 final focusTimerList = context
                     .read<ChangeListState>()
@@ -163,6 +166,8 @@ class FocusRest {
             TextButton(
               child: Text("変更する"),
               onPressed: () async {
+                //広告を表示
+                AdManager.instance.showAd1();
                 Navigator.of(dialogContext).pop(); //ダイアログを閉じる
                 newTimer = await Navigator.push(
                   context,

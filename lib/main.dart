@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:focus_timer/AdManager.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/focus_rest.dart';
 import 'package:focus_timer/make_normal_timer.dart';
 import 'package:focus_timer/make_watch.dart';
+import 'package:focus_timer/normal_timer.dart';
 import 'package:focus_timer/set_watch.dart';
 import 'set_focus_timer.dart';
 import 'set_normal_timer.dart';
@@ -25,8 +27,9 @@ void main() {
     DeviceOrientation.portraitUp, // 縦向き（通常）
   ]);
   //------------------------------------------------------------------
-  //通知に関する記述---------------------------------------------------
-
+  //広告に関する記述---------------------------------------------------
+  // アプリ起動と同時に、裏で最初の広告を読み込む
+  AdManager.instance.loadAd();
   //------------------------------------------------------------------
   runApp(
     //全体でChangeNotifierクラスを子Widgetから参照できるようになる
@@ -174,6 +177,8 @@ class _MyHomePageState extends State<MyHomePage> {
     final int newTimerHeight = 60;
     //画面の縦の幅
     final screenHeight = MediaQuery.of(context).size.height;
+    //リストで広告が表示されるようになる数
+    final int maxList = 4;
     //各モードの導入部分
     final List<Widget> TimerMode = <Widget>[
       //------------------------------------------------------0 NormalTimer------------------------------------------------------
@@ -195,6 +200,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           normalTimerListState
                               .length //返すwidgetを3項演算子で分岐する(:の左がtrue)
                       ? normalTimerListState[index].TimerSet(context)
+                      //タイマーを追加するための処理
                       : SizedBox(
                           height: screenHeight / 15,
                           child: ListTile(
@@ -202,32 +208,64 @@ class _MyHomePageState extends State<MyHomePage> {
                             title: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  "新たなタイマーを追加する",
-                                  style: TextStyle(
-                                    fontSize: screenHeight / newTimerHeight,
+                                if (normalTimerListState.length < maxList)
+                                  Text(
+                                    "新たなタイマーを追加する",
+                                    style: TextStyle(
+                                      fontSize: screenHeight / newTimerHeight,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    "新たなタイマーを追加する(Ad)",
+                                    style: TextStyle(
+                                      fontSize: screenHeight / newTimerHeight,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                             onTap: () async {
+                              //広告をみたらtrue
+                              bool Adcheck = false;
+                              //リストがすでに5個以上作られているとき.広告を表示してタイマーを作るかどうか聞く
+                              if (normalTimerListState.length >= maxList) {
+                                Adcheck = await showAdCheck(context);
+
+                                if (!Adcheck) return;
+                              }
                               Object? testNum = await Navigator.push(
                                 context,
                                 MaterialPageRoute<MakeNormalTimer>(
                                   builder: (context) => const SetNormalTimer(),
                                 ),
                               );
-                              //保存されずに戻るボタンを押されたときと分岐させる
-                              if (testNum != null &&
-                                  testNum is MakeNormalTimer) {
-                                context
-                                    .read<ChangeListState>()
-                                    .addNormalTimerList(testNum);
-                                context.read<ChangeListState>().saveNormalTimer(
+                              if (normalTimerListState.length >= maxList) {
+                                //TODO:広告後にリストにセーブせずそのままタイマーを表示させる
+                                if (testNum != null &&
+                                    testNum is MakeNormalTimer) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (context) =>
+                                          NormalTimer.toMake(testNum),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                //保存されずに戻るボタンを押されたときと分岐させる
+                                if (testNum != null &&
+                                    testNum is MakeNormalTimer) {
                                   context
                                       .read<ChangeListState>()
-                                      .normalTimerList,
-                                ); //関数によって保存
+                                      .addNormalTimerList(testNum);
+                                  context
+                                      .read<ChangeListState>()
+                                      .saveNormalTimer(
+                                        context
+                                            .read<ChangeListState>()
+                                            .normalTimerList,
+                                      ); //関数によって保存
+                                }
                               }
                             },
                           ),
@@ -480,5 +518,58 @@ class _MyHomePageState extends State<MyHomePage> {
         );
       },
     );
+  }
+
+  //設定した時計のアラームなどを確認、変更する
+  Future<bool> showAdCheck(BuildContext context) async {
+    bool? result = await showDialog(
+      context: context,
+      barrierDismissible: false, //画面の外をタップしても消えないようにする
+
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: Color.fromARGB(255, 244, 189, 255),
+          title: Text("注意"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              //ダイアログの警告文
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: "現在、リストに追加できるのは５個までです。広告を見ることで追加でタイマーを作成できます。",
+                    ),
+                    TextSpan(
+                      text: "ただし、そのタイマーはリストには保存されないのでご注意ください。",
+                      style: TextStyle(color: Colors.red),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            //キャンセル
+            TextButton(
+              child: Text("キャンセル"),
+              onPressed: () {
+                Navigator.of(dialogContext).pop(false); //ダイアログを閉じ,falseを返す
+              },
+            ),
+            //キャンセル
+            TextButton(
+              child: Text("広告を見る"),
+              onPressed: () async {
+                bool Adcheck = await AdManager.instance.showAd2_addTimer();
+                Navigator.of(dialogContext).pop(Adcheck); //ダイアログを閉じる
+              },
+            ),
+          ],
+        );
+      },
+    );
+    return result ?? false;
   }
 }

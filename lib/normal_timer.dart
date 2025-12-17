@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:focus_timer/make_normal_timer.dart';
 import 'package:timezone/data/latest_all.dart' as tz; //タイムゾーン
 import 'package:timezone/timezone.dart' as tz; //時間の計算を行う
 import 'package:focus_timer/alarm_list.dart';
@@ -25,6 +26,16 @@ class NormalTimer extends StatefulWidget {
     required this.notification,
     required this.alarm,
   });
+
+  //広告を見たあとにタイマーを作るためのこんすとらくた
+  // コロン(:)の後ろで代入
+  NormalTimer.toMake(MakeNormalTimer m)
+    : title = m.title,
+      focusH = m.focusH,
+      focusM = m.focusM,
+      focusS = m.focusS,
+      notification = m.notification,
+      alarm = m.alarm;
 
   @override
   State<NormalTimer> createState() => _NormalTimer();

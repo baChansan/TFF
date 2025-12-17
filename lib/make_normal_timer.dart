@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:focus_timer/AdManager.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/normal_timer.dart';
 import 'package:focus_timer/set_normal_timer.dart';
@@ -71,6 +72,8 @@ class MakeNormalTimer {
             TextButton(
               child: Text("OK"),
               onPressed: () {
+                //広告を表示
+                AdManager.instance.showAd1();
                 final normalTimerList = context
                     .read<ChangeListState>()
                     .normalTimerList;
@@ -139,6 +142,8 @@ class MakeNormalTimer {
             TextButton(
               child: Column(children: [Text("変更する")]),
               onPressed: () async {
+                //広告を表示
+                AdManager.instance.showAd1();
                 Navigator.of(dialogContext).pop(); //ダイアログを閉じる
                 newTimer = await Navigator.push(
                   context,
