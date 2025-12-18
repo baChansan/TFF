@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; //SystemChromeを使うために必要
 import 'package:focus_timer/alarm_list.dart';
+import 'package:focus_timer/make_watch.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:flutter_tts/flutter_tts.dart'; // 音声読み上げのために使用
 import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
@@ -44,6 +45,18 @@ class Watch extends StatefulWidget {
          !snooze_check || alarm_check,
          'スヌーズをONにするには、アラーム（alarm_check）もONにする必要があります。',
        );
+
+  Watch.toMake(MakeWatch w, {Key? key})
+    : this(
+        key: key,
+        title: w.title,
+        alarm_check: w.alarm_check,
+        alarm_hour: w.alarm_hour,
+        alarm_minute: w.alarm_minute,
+        alarm: w.alarm,
+        snooze_check: w.snooze_check,
+        snooze_minute: w.snooze_minute,
+      );
 
   @override
   State<Watch> createState() => _Watch();

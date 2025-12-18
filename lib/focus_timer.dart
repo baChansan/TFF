@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
 import 'package:focus_timer/alarm_list.dart';
+import 'package:focus_timer/focus_rest.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; //画面がスリープにならないようにするために使用
 import 'package:audioplayers/audioplayers.dart'; //音声データを再生するために使用
 
@@ -29,6 +30,16 @@ class FocusTimer extends StatefulWidget {
     required this.focusalarm,
     required this.restalarm,
   });
+
+  FocusTimer.toMake(FocusRest f)
+    : title = f.title,
+      focusM = f.focusM,
+      focusS = f.focusS,
+      restM = f.restM,
+      restS = f.restS,
+      notification = f.notification,
+      focusalarm = f.focusalarm,
+      restalarm = f.focusalarm;
 
   @override
   State<FocusTimer> createState() => _FocusTimer();

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:focus_timer/AdManager.dart';
 import 'package:focus_timer/change_list_state.dart';
 import 'package:focus_timer/focus_rest.dart';
+import 'package:focus_timer/focus_timer.dart';
 import 'package:focus_timer/make_normal_timer.dart';
 import 'package:focus_timer/make_watch.dart';
 import 'package:focus_timer/normal_timer.dart';
 import 'package:focus_timer/set_watch.dart';
+import 'package:focus_timer/watch.dart';
 import 'set_focus_timer.dart';
 import 'set_normal_timer.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'; //通知用
@@ -161,6 +163,8 @@ class _MyHomePageState extends State<MyHomePage> {
     _loadData();
   }
 
+  //リストで広告が表示されるようになる数
+  final int maxList = 4;
   @override
   Widget build(BuildContext context) {
     final normalTimerListState = context
@@ -177,8 +181,7 @@ class _MyHomePageState extends State<MyHomePage> {
     final int newTimerHeight = 60;
     //画面の縦の幅
     final screenHeight = MediaQuery.of(context).size.height;
-    //リストで広告が表示されるようになる数
-    final int maxList = 4;
+
     //各モードの導入部分
     final List<Widget> TimerMode = <Widget>[
       //------------------------------------------------------0 NormalTimer------------------------------------------------------
@@ -230,7 +233,6 @@ class _MyHomePageState extends State<MyHomePage> {
                               //リストがすでに5個以上作られているとき.広告を表示してタイマーを作るかどうか聞く
                               if (normalTimerListState.length >= maxList) {
                                 Adcheck = await showAdCheck(context);
-
                                 if (!Adcheck) return;
                               }
                               Object? testNum = await Navigator.push(
@@ -240,7 +242,6 @@ class _MyHomePageState extends State<MyHomePage> {
                                 ),
                               );
                               if (normalTimerListState.length >= maxList) {
-                                //TODO:広告後にリストにセーブせずそのままタイマーを表示させる
                                 if (testNum != null &&
                                     testNum is MakeNormalTimer) {
                                   Navigator.push(
@@ -302,30 +303,58 @@ class _MyHomePageState extends State<MyHomePage> {
                             title: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  "新たなタイマーを追加する",
-                                  style: TextStyle(
-                                    fontSize: screenHeight / newTimerHeight,
+                                if (focusTimerListState.length < maxList)
+                                  Text(
+                                    "新たなタイマーを追加する",
+                                    style: TextStyle(
+                                      fontSize: screenHeight / newTimerHeight,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    "新たなタイマーを追加する(Ad)",
+                                    style: TextStyle(
+                                      fontSize: screenHeight / newTimerHeight,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                             onTap: () async {
+                              //広告をみたらtrue
+                              bool Adcheck = false;
+                              if (focusTimerListState.length >= maxList) {
+                                Adcheck = await showAdCheck(context);
+                                if (!Adcheck) return;
+                              }
                               Object? testNum = await Navigator.push(
                                 context,
                                 MaterialPageRoute<FocusRest>(
                                   builder: (context) => SetFocusTimer(),
                                 ),
                               );
-                              if (testNum != null && testNum is FocusRest) {
-                                context
-                                    .read<ChangeListState>()
-                                    .addFocusTimerList(testNum);
-                                context.read<ChangeListState>().saveFocusTimer(
+                              if (focusTimerListState.length >= maxList) {
+                                if (testNum != null && testNum is FocusRest) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (context) =>
+                                          FocusTimer.toMake(testNum),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                if (testNum != null && testNum is FocusRest) {
                                   context
                                       .read<ChangeListState>()
-                                      .focusTimerList,
-                                ); //関数によって保存
+                                      .addFocusTimerList(testNum);
+                                  context
+                                      .read<ChangeListState>()
+                                      .saveFocusTimer(
+                                        context
+                                            .read<ChangeListState>()
+                                            .focusTimerList,
+                                      ); //関数によって保存
+                                }
                               }
                             },
                           ),
@@ -362,28 +391,54 @@ class _MyHomePageState extends State<MyHomePage> {
                             title: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  "新たなタイマーを追加する",
-                                  style: TextStyle(
-                                    fontSize: screenHeight / newTimerHeight,
+                                if (WatchListState.length < maxList)
+                                  Text(
+                                    "新たなタイマーを追加する",
+                                    style: TextStyle(
+                                      fontSize: screenHeight / newTimerHeight,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    "新たなタイマーを追加する(Ad)",
+                                    style: TextStyle(
+                                      fontSize: screenHeight / newTimerHeight,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                             onTap: () async {
+                              //広告をみたらtrue
+                              bool Adcheck = false;
+                              if (WatchListState.length >= maxList) {
+                                Adcheck = await showAdCheck(context);
+                                if (!Adcheck) return;
+                              }
                               Object? testNum = await Navigator.push(
                                 context,
                                 MaterialPageRoute<MakeWatch>(
                                   builder: (context) => SetWatch(),
                                 ),
                               );
-                              if (testNum != null && testNum is MakeWatch) {
-                                context.read<ChangeListState>().addWatchList(
-                                  testNum,
-                                );
-                                context.read<ChangeListState>().saveWatch(
-                                  context.read<ChangeListState>().watchList,
-                                ); //関数によって保存
+                              if (WatchListState.length >= maxList) {
+                                if (testNum != null && testNum is MakeWatch) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (context) =>
+                                          Watch.toMake(testNum),
+                                    ),
+                                  );
+                                }
+                              } else {
+                                if (testNum != null && testNum is MakeWatch) {
+                                  context.read<ChangeListState>().addWatchList(
+                                    testNum,
+                                  );
+                                  context.read<ChangeListState>().saveWatch(
+                                    context.read<ChangeListState>().watchList,
+                                  ); //関数によって保存
+                                }
                               }
                             },
                           ),
@@ -528,8 +583,8 @@ class _MyHomePageState extends State<MyHomePage> {
 
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          backgroundColor: Color.fromARGB(255, 244, 189, 255),
-          title: Text("注意"),
+          backgroundColor: Color.fromARGB(255, 246, 212, 253),
+          title: Text("広告を見る"),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,7 +594,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: "現在、リストに追加できるのは５個までです。広告を見ることで追加でタイマーを作成できます。",
+                      text: "リストに追加できるのは$maxList個までです。広告を見ることで追加でタイマーを作成できます。",
                     ),
                     TextSpan(
                       text: "ただし、そのタイマーはリストには保存されないのでご注意ください。",
